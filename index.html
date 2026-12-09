@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Repositori Bahan Ajar | Kriptografi & Keamanan Siber</title>
+    <title>Repositori Bahan Ajar & Evaluasi Perkuliahan</title>
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Lucide Icons CDN -->
@@ -12,204 +12,396 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <style>
         body { font-family: 'Inter', sans-serif; }
+        /* Menyembunyikan scrollbar pada tab horizontal di mobile */
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     </style>
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
 
     <!-- Header / Navbar -->
-    <header class="bg-white border-b border-slate-200 sticky top-0 z-10">
-        <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-20">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
             <div class="flex items-center space-x-3">
-                <div class="bg-blue-600 text-white p-2 rounded-lg">
-                    <i data-lucide="book-open" class="w-5 h-5"></i>
+                <div class="bg-indigo-600 text-white p-2 rounded-lg shadow-sm">
+                    <i data-lucide="library" class="w-5 h-5"></i>
                 </div>
                 <div>
-                    <h1 class="font-bold text-slate-900 text-lg leading-tight">Bahan Ajar Mata Kuliah</h1>
-                    <p class="text-xs text-slate-500">Semester Ganjil 2026/2027</p>
+                    <h1 class="font-bold text-slate-900 text-base sm:text-lg leading-tight">Portal Bahan Ajar</h1>
+                    <p class="text-xs text-slate-500">Arsip Materi, UTS, & UAS</p>
                 </div>
             </div>
             <a href="https://github.com/username-anda/nama-repo" target="_blank" 
-               class="inline-flex items-center space-x-2 text-sm font-medium text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 px-3 py-1.5 rounded-lg transition">
+               class="inline-flex items-center space-x-2 text-xs sm:text-sm font-medium text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 px-3 py-1.5 rounded-lg transition">
                 <i data-lucide="github" class="w-4 h-4"></i>
-                <span class="hidden sm:inline">GitHub Repo</span>
+                <span class="hidden sm:inline">Repositori GitHub</span>
             </a>
         </div>
     </header>
 
-    <!-- Hero / Course Info -->
-    <section class="bg-gradient-to-br from-blue-900 via-blue-800 to-slate-900 text-white py-12">
-        <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-            <span class="inline-block bg-blue-500/20 border border-blue-400/30 text-blue-200 text-xs font-semibold px-3 py-1 rounded-full mb-3">
-                KODE MK: TIF-402
-            </span>
-            <h2 class="text-2xl sm:text-3xl font-bold mb-3">Kriptografi Terapan & Keamanan Sistem</h2>
-            <p class="text-blue-100 max-w-2xl text-sm sm:text-base leading-relaxed">
-                Kumpulan modul perkuliahan, slide interaktif, panduan praktikum lab, dan referensi studi kasus yang dapat diakses langsung melalui peramban.
+    <!-- Hero Section -->
+    <section class="bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 text-white py-10 sm:py-12">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="inline-flex items-center gap-2 bg-indigo-500/20 border border-indigo-400/30 text-indigo-200 text-xs font-medium px-3 py-1 rounded-full mb-3">
+                <i data-lucide="folder-git-2" class="w-3.5 h-3.5"></i>
+                <span>5 Mata Kuliah Aktif</span>
+            </div>
+            <h2 class="text-2xl sm:text-3xl font-bold mb-2">Repositori Dokumen Perkuliahan</h2>
+            <p class="text-slate-300 max-w-2xl text-sm sm:text-base leading-relaxed">
+                Akses terpusat untuk modul pembelajaran, panduan praktikum, soal serta pembahasan Ujian Tengah Semester (UTS), dan Ujian Akhir Semester (UAS).
             </p>
         </div>
     </section>
 
     <!-- Main Content -->
-    <main class="flex-grow max-w-5xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <main class="flex-grow max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
         
-        <!-- Search & Filter Bar -->
-        <div class="flex flex-col sm:flex-row gap-4 justify-between items-center mb-8">
-            <div class="relative w-full sm:w-80">
+        <!-- Course Tabs (Filter Mata Kuliah) -->
+        <div class="mb-6">
+            <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2.5">Pilih Mata Kuliah</label>
+            <div class="flex space-x-2 overflow-x-auto no-scrollbar pb-2" id="courseTabs">
+                <button data-course="all" class="course-btn active whitespace-nowrap px-4 py-2 rounded-lg text-xs sm:text-sm font-medium bg-indigo-600 text-white shadow-sm transition">
+                    Semua Mata Kuliah
+                </button>
+                <button data-course="Sistem Pendukung Pembuatan Keputusan" class="course-btn whitespace-nowrap px-4 py-2 rounded-lg text-xs sm:text-sm font-medium bg-white text-slate-600 border border-slate-200 hover:bg-slate-100 transition">
+                    Sistem Pendukung Pembuatan Keputusan
+                </button>
+                <button data-course="Data Science" class="course-btn whitespace-nowrap px-4 py-2 rounded-lg text-xs sm:text-sm font-medium bg-white text-slate-600 border border-slate-200 hover:bg-slate-100 transition">
+                    Data Science
+                </button>
+                <button data-course="Jaringan Komputer Lanjut" class="course-btn whitespace-nowrap px-4 py-2 rounded-lg text-xs sm:text-sm font-medium bg-white text-slate-600 border border-slate-200 hover:bg-slate-100 transition">
+                    Jaringan Komputer Lanjut
+                </button>
+                <button data-course="Komputasi Awan dan Keamanan Siber" class="course-btn whitespace-nowrap px-4 py-2 rounded-lg text-xs sm:text-sm font-medium bg-white text-slate-600 border border-slate-200 hover:bg-slate-100 transition">
+                    Komputasi Awan & Keamanan Siber
+                </button>
+                <button data-course="Arsitektur Big Data" class="course-btn whitespace-nowrap px-4 py-2 rounded-lg text-xs sm:text-sm font-medium bg-white text-slate-600 border border-slate-200 hover:bg-slate-100 transition">
+                    Arsitektur Big Data
+                </button>
+            </div>
+        </div>
+
+        <!-- Search & Sub-folder Filter Bar -->
+        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex flex-col sm:flex-row gap-4 justify-between items-center mb-8">
+            <div class="relative w-full sm:w-96">
                 <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
-                <input type="text" id="searchInput" placeholder="Cari topik atau pertemuan..." 
-                       class="w-full pl-10 pr-4 py-2 bg-white border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                <input type="text" id="searchInput" placeholder="Cari judul materi, topik, atau ujian..." 
+                       class="w-full pl-10 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-lg text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition">
             </div>
 
-            <div class="flex space-x-2 w-full sm:w-auto overflow-x-auto pb-1 sm:pb-0" id="filterButtons">
-                <button data-filter="all" class="filter-btn active px-3.5 py-1.5 rounded-lg text-xs font-medium bg-blue-600 text-white transition">Semua</button>
-                <button data-filter="Teori" class="filter-btn px-3.5 py-1.5 rounded-lg text-xs font-medium bg-white text-slate-600 border border-slate-200 hover:bg-slate-100 transition">Teori</button>
-                <button data-filter="Praktikum" class="filter-btn px-3.5 py-1.5 rounded-lg text-xs font-medium bg-white text-slate-600 border border-slate-200 hover:bg-slate-100 transition">Praktikum</button>
-                <button data-filter="Tugas" class="filter-btn px-3.5 py-1.5 rounded-lg text-xs font-medium bg-white text-slate-600 border border-slate-200 hover:bg-slate-100 transition">Tugas & Proyek</button>
+            <div class="flex items-center space-x-2 w-full sm:w-auto justify-end" id="typeButtons">
+                <span class="text-xs text-slate-400 hidden md:inline mr-1">Folder:</span>
+                <button data-type="all" class="type-btn active px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-white transition">Semua</button>
+                <button data-type="materi" class="type-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">Materi</button>
+                <button data-type="uts" class="type-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">UTS</button>
+                <button data-type="uas" class="type-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">UAS</button>
             </div>
+        </div>
+
+        <!-- Results Counter -->
+        <div class="flex items-center justify-between mb-4 text-xs text-slate-500">
+            <p>Menampilkan <span id="resultCount" class="font-bold text-slate-800">0</span> dokumen</p>
         </div>
 
         <!-- Materials Grid -->
-        <div id="materialsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-5">
-            <!-- Konten akan di-render otomatis oleh JavaScript di bawah -->
+        <div id="materialsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+            <!-- Kartu akan dirender oleh JavaScript -->
         </div>
 
-        <!-- Empty State (Jika pencarian tidak ditemukan) -->
-        <div id="emptyState" class="hidden text-center py-12">
-            <i data-lucide="file-question" class="w-12 h-12 text-slate-300 mx-auto mb-3"></i>
-            <h3 class="text-slate-700 font-medium">Materi tidak ditemukan</h3>
-            <p class="text-slate-500 text-sm mt-1">Coba gunakan kata kunci pencarian yang lain.</p>
+        <!-- Empty State -->
+        <div id="emptyState" class="hidden bg-white border border-slate-200 rounded-xl text-center py-16 px-4">
+            <i data-lucide="folder-open" class="w-12 h-12 text-slate-300 mx-auto mb-3"></i>
+            <h3 class="text-slate-800 font-semibold text-base">Dokumen tidak ditemukan</h3>
+            <p class="text-slate-500 text-sm mt-1 max-w-md mx-auto">Tidak ada file yang cocok dengan kombinasi filter mata kuliah, folder, atau kata kunci Anda.</p>
+            <button id="resetFilterBtn" class="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-indigo-600 hover:text-indigo-700 bg-indigo-50 px-4 py-2 rounded-lg transition">
+                <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Reset Semua Filter
+            </button>
         </div>
 
     </main>
 
     <!-- Footer -->
     <footer class="bg-white border-t border-slate-200 mt-12">
-        <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row justify-between items-center text-xs text-slate-500 gap-2">
-            <p>&copy; 2026 Repositori Bahan Ajar. Dihosting menggunakan GitHub Pages.</p>
-            <p>Terakhir diperbarui: <span id="lastUpdated" class="font-medium text-slate-700">Desember 2026</span></p>
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row justify-between items-center text-xs text-slate-500 gap-2">
+            <p>&copy; 2026 Repositori Bahan Ajar Akademik. Dihosting di GitHub Pages.</p>
+            <p>Struktur Direktori: <code class="bg-slate-100 px-1.5 py-0.5 rounded text-slate-700">/[mata-kuliah]/[materi|uts|uas]/*.html</code></p>
         </div>
     </footer>
 
     <!-- Data & Script -->
     <script>
         /**
-         * KONFIGURASI DAFTAR BAHAN AJAR
-         * Cukup tambahkan atau ubah item di dalam array `bahanAjar` ini.
-         * Pastikan `link` mengarah ke path file HTML relatif di repositori GitHub Anda.
+         * KONFIGURASI DAFTAR DOKUMEN
+         * Pastikan `link` sesuai dengan struktur folder di repositori GitHub Anda:
+         * ./<slug-matkul>/<materi|uts|uas>/<nama-file>.html
          */
-        const bahanAjar = [
+        const dokumenKuliah = [
+            // 1. Sistem Pendukung Pembuatan Keputusan (SPPK)
             {
-                pertemuan: "Pertemuan 01",
-                judul: "Kontrak Perkuliahan & Pengantar Kriptografi",
-                deskripsi: "RPS, aturan penilaian, sejarah kriptografi klasik, dan konsep dasar kerahasiaan, integritas, serta autentikasi.",
-                kategori: "Teori",
-                tanggal: "02 Sep 2026",
-                link: "./materi/pertemuan-01-pengantar.html"
+                matkul: "Sistem Pendukung Pembuatan Keputusan",
+                jenis: "materi",
+                label: "Pertemuan 01",
+                judul: "Konsep Dasar DSS & Pemodelan Keputusan",
+                deskripsi: "Pengenalan Decision Support Systems, fase pengambilan keputusan Simon, dan karakteristik masalah terstruktur vs tidak terstruktur.",
+                link: "./sistem-pendukung-keputusan/materi/pertemuan-01-konsep-dss.html"
             },
             {
-                pertemuan: "Pertemuan 02",
-                judul: "Kriptografi Simetris: Block Cipher & AES",
-                deskripsi: "Struktur jaringan Feistel, operasi substitusi-permutasi, dan cara kerja standar enkripsi AES-128/256.",
-                kategori: "Teori",
-                tanggal: "09 Sep 2026",
-                link: "./materi/pertemuan-02-aes.html"
+                matkul: "Sistem Pendukung Pembuatan Keputusan",
+                jenis: "materi",
+                label: "Pertemuan 02",
+                judul: "Multi-Criteria Decision Making: AHP & TOPSIS",
+                deskripsi: "Perhitungan matriks perbandingan berpasangan, rasio konsistensi (CR), serta pemeringkatan alternatif berbasis jarak solusi ideal.",
+                link: "./sistem-pendukung-keputusan/materi/pertemuan-02-ahp-topsis.html"
             },
             {
-                pertemuan: "Pertemuan 03",
-                judul: "Lab 1: Implementasi Enkripsi & Hashing dengan OpenSSL",
-                deskripsi: "Panduan praktikum command-line menggunakan OpenSSL untuk enkripsi file, pembuatan kunci, dan verifikasi SHA-256.",
-                kategori: "Praktikum",
-                tanggal: "16 Sep 2026",
-                link: "./materi/pertemuan-03-lab-openssl.html"
+                matkul: "Sistem Pendukung Pembuatan Keputusan",
+                jenis: "uts",
+                label: "Evaluasi Tengah Semester",
+                judul: "Kisi-Kisi & Studi Kasus UTS SPPK",
+                deskripsi: "Soal studi kasus pemilihan vendor menggunakan metode SAW dan pembobotan kriteria beserta rubrik penilaian.",
+                link: "./sistem-pendukung-keputusan/uts/uts-sppk.html"
             },
             {
-                pertemuan: "Pertemuan 04",
-                judul: "Kriptografi Kunci Publik (RSA & ECC)",
-                deskripsi: "Teori bilangan prima, aritmetika modular, pembangkitan pasangan kunci RSA, serta pengenalan Elliptic Curve Cryptography.",
-                kategori: "Teori",
-                tanggal: "23 Sep 2026",
-                link: "./materi/pertemuan-04-kunci-publik.html"
+                matkul: "Sistem Pendukung Pembuatan Keputusan",
+                jenis: "uas",
+                label: "Evaluasi Akhir Semester",
+                judul: "Proyek Akhir & Soal UAS SPPK",
+                deskripsi: "Spesifikasi implementasi sistem rekomendasi berbasis web dan evaluasi analisis sensitivitas keputusan.",
+                link: "./sistem-pendukung-keputusan/uas/uas-sppk.html"
+            },
+
+            // 2. Data Science
+            {
+                matkul: "Data Science",
+                jenis: "materi",
+                label: "Pertemuan 01",
+                judul: "Exploratory Data Analysis (EDA) & Data Wrangling",
+                deskripsi: "Pembersihan data, penanganan missing values, deteksi outlier, dan visualisasi distribusi menggunakan Python (Pandas & Seaborn).",
+                link: "./data-science/materi/pertemuan-01-eda.html"
             },
             {
-                pertemuan: "Pertemuan 05",
-                judul: "Digital Signature & Public Key Infrastructure (PKI)",
-                deskripsi: "Mekanisme tanda tangan digital, sertifikat X.509, Certificate Authority (CA), dan rantai kepercayaan TLS/HTTPS.",
-                kategori: "Teori",
-                tanggal: "30 Sep 2026",
-                link: "./materi/pertemuan-05-pki.html"
+                matkul: "Data Science",
+                jenis: "materi",
+                label: "Pertemuan 02",
+                judul: "Supervised Learning: Klasifikasi & Regresi",
+                deskripsi: "Pemodelan prediktif menggunakan Random Forest, Gradient Boosting, serta evaluasi metrik F1-Score, ROC-AUC, dan RMSE.",
+                link: "./data-science/materi/pertemuan-02-supervised-learning.html"
             },
             {
-                pertemuan: "Pertemuan 06",
-                judul: "Spesifikasi Tugas Besar / Capstone Project",
-                deskripsi: "Panduan pengerjaan proyek akhir, pembagian kelompok, arsitektur sistem yang diwajibkan, dan rubrik evaluasi.",
-                kategori: "Tugas",
-                tanggal: "07 Okt 2026",
-                link: "./materi/pertemuan-06-spesifikasi-tugas.html"
+                matkul: "Data Science",
+                jenis: "uts",
+                label: "Evaluasi Tengah Semester",
+                judul: "Soal Praktikum UTS Data Science",
+                deskripsi: "Pipeline preprocessing dataset tabular dan analisis korelasi fitur dengan batas waktu pengerjaan terstruktur.",
+                link: "./data-science/uts/uts-data-science.html"
+            },
+            {
+                matkul: "Data Science",
+                jenis: "uas",
+                label: "Evaluasi Akhir Semester",
+                judul: "Capstone Modeling & UAS Data Science",
+                deskripsi: "End-to-end machine learning workflow, hyperparameter tuning, dan interpretasi model menggunakan SHAP values.",
+                link: "./data-science/uas/uas-data-science.html"
+            },
+
+            // 3. Jaringan Komputer Lanjut
+            {
+                matkul: "Jaringan Komputer Lanjut",
+                jenis: "materi",
+                label: "Pertemuan 01",
+                judul: "Arsitektur Routing Dinamis: OSPF & BGP",
+                deskripsi: "Konfigurasi multi-area OSPF, pemilihan jalur terbaik BGP, dan manajemen Autonomous System (AS) skala enterprise.",
+                link: "./jaringan-komputer-lanjut/materi/pertemuan-01-routing-dinamis.html"
+            },
+            {
+                matkul: "Jaringan Komputer Lanjut",
+                jenis: "materi",
+                label: "Pertemuan 02",
+                judul: "Software-Defined Networking (SDN) & Network Virtualization",
+                deskripsi: "Pemisahan control plane dan data plane, protokol OpenFlow, serta pengenalan VXLAN untuk jaringan pusat data.",
+                link: "./jaringan-komputer-lanjut/materi/pertemuan-02-sdn.html"
+            },
+            {
+                matkul: "Jaringan Komputer Lanjut",
+                jenis: "uts",
+                label: "Evaluasi Tengah Semester",
+                judul: "Ujian Analisis Topologi & Desain Jaringan (UTS)",
+                deskripsi: "Studi kasus perancangan alamat IP, segmentasi VLAN, dan mitigasi routing loop pada skenario jaringan kampus.",
+                link: "./jaringan-komputer-lanjut/uts/uts-jarkom-lanjut.html"
+            },
+            {
+                matkul: "Jaringan Komputer Lanjut",
+                jenis: "uas",
+                label: "Evaluasi Akhir Semester",
+                judul: "Simulasi & Evaluasi Performa Jaringan (UAS)",
+                deskripsi: "Pengujian throughput, latency, Quality of Service (QoS), dan failover pada topologi jaringan tervirtualisasi.",
+                link: "./jaringan-komputer-lanjut/uas/uas-jarkom-lanjut.html"
+            },
+
+            // 4. Komputasi Awan dan Keamanan Siber
+            {
+                matkul: "Komputasi Awan dan Keamanan Siber",
+                jenis: "materi",
+                label: "Pertemuan 01",
+                judul: "Arsitektur Cloud Native, Container & Orchestration",
+                deskripsi: "Model layanan IaaS/PaaS/SaaS, isolasi container Docker, dan dasar manajemen klaster Kubernetes.",
+                link: "./komputasi-awan-keamanan-siber/materi/pertemuan-01-cloud-native.html"
+            },
+            {
+                matkul: "Komputasi Awan dan Keamanan Siber",
+                jenis: "materi",
+                label: "Pertemuan 02",
+                judul: "Zero Trust Architecture & Audit Keamanan Siber",
+                deskripsi: "Manajemen identitas (IAM), enkripsi data at-rest/in-transit, dan kerangka kepatuhan keamanan informasi.",
+                link: "./komputasi-awan-keamanan-siber/materi/pertemuan-02-keamanan-cloud.html"
+            },
+            {
+                matkul: "Komputasi Awan dan Keamanan Siber",
+                jenis: "uts",
+                label: "Evaluasi Tengah Semester",
+                judul: "Soal UTS: Deployment Cloud & Hardening Server",
+                deskripsi: "Evaluasi konfigurasi firewall, manajemen akses SSH berbasis kunci publik, dan isolasi jaringan kontainer.",
+                link: "./komputasi-awan-keamanan-siber/uts/uts-cloud-security.html"
+            },
+            {
+                matkul: "Komputasi Awan dan Keamanan Siber",
+                jenis: "uas",
+                label: "Evaluasi Akhir Semester",
+                judul: "Soal UAS: Audit Kerentanan & Incident Response",
+                deskripsi: "Analisis log serangan siber pada infrastruktur cloud serta penyusunan rekomendasi mitigasi insiden.",
+                link: "./komputasi-awan-keamanan-siber/uas/uas-cloud-security.html"
+            },
+
+            // 5. Arsitektur Big Data
+            {
+                matkul: "Arsitektur Big Data",
+                jenis: "materi",
+                label: "Pertemuan 01",
+                judul: "Ekosistem Distributed Storage & Pemrosesan Batch",
+                deskripsi: "Arsitektur HDFS, paradigma MapReduce, dan pemrosesan data terdistribusi dalam memori menggunakan Apache Spark.",
+                link: "./arsitektur-big-data/materi/pertemuan-01-distributed-processing.html"
+            },
+            {
+                matkul: "Arsitektur Big Data",
+                jenis: "materi",
+                label: "Pertemuan 02",
+                judul: "Data Streaming Pipeline & Lakehouse Architecture",
+                deskripsi: "Ingesti data real-time dengan Apache Kafka, arsitektur Lambda vs Kappa, dan manajemen format tabel terbuka.",
+                link: "./arsitektur-big-data/materi/pertemuan-02-streaming-lakehouse.html"
+            },
+            {
+                matkul: "Arsitektur Big Data",
+                jenis: "uts",
+                label: "Evaluasi Tengah Semester",
+                judul: "Soal UTS: Desain Skema NoSQL & Partisi Data",
+                deskripsi: "Pemodelan data berbasis dokumen dan kolom (MongoDB/Cassandra) serta strategi partisi untuk kueri skala besar.",
+                link: "./arsitektur-big-data/uts/uts-big-data.html"
+            },
+            {
+                matkul: "Arsitektur Big Data",
+                jenis: "uas",
+                label: "Evaluasi Akhir Semester",
+                judul: "Soal UAS: Rancangan Pipeline Analitik Skala Besar",
+                deskripsi: "Perancangan arsitektur end-to-end mulai dari ingesti streaming, transformasi ETL, hingga penyajian data analitik.",
+                link: "./arsitektur-big-data/uas/uas-big-data.html"
             }
         ];
 
+        // State Filter
+        let selectedCourse = 'all';
+        let selectedType = 'all';
+
+        // DOM Elements
         const grid = document.getElementById('materialsGrid');
         const searchInput = document.getElementById('searchInput');
-        const filterButtons = document.querySelectorAll('.filter-btn');
+        const courseButtons = document.querySelectorAll('.course-btn');
+        const typeButtons = document.querySelectorAll('.type-btn');
         const emptyState = document.getElementById('emptyState');
+        const resultCount = document.getElementById('resultCount');
+        const resetFilterBtn = document.getElementById('resetFilterBtn');
 
-        let currentFilter = 'all';
-
-        // Warna badge berdasarkan kategori
-        function getCategoryBadge(kategori) {
-            switch(kategori) {
-                case 'Teori': return 'bg-blue-50 text-blue-700 border-blue-200';
-                case 'Praktikum': return 'bg-emerald-50 text-emerald-700 border-emerald-200';
-                case 'Tugas': return 'bg-amber-50 text-amber-700 border-amber-200';
-                default: return 'bg-slate-100 text-slate-700 border-slate-200';
+        // Styling badge berdasarkan sub-folder (materi, uts, uas)
+        function getTypeStyle(jenis) {
+            switch(jenis) {
+                case 'materi':
+                    return {
+                        badge: 'bg-blue-50 text-blue-700 border-blue-200',
+                        icon: 'book-open',
+                        text: 'Materi'
+                    };
+                case 'uts':
+                    return {
+                        badge: 'bg-amber-50 text-amber-700 border-amber-200',
+                        icon: 'file-check-2',
+                        text: 'UTS'
+                    };
+                case 'uas':
+                    return {
+                        badge: 'bg-rose-50 text-rose-700 border-rose-200',
+                        icon: 'award',
+                        text: 'UAS'
+                    };
+                default:
+                    return {
+                        badge: 'bg-slate-100 text-slate-700 border-slate-200',
+                        icon: 'file-text',
+                        text: jenis.toUpperCase()
+                    };
             }
         }
 
-        // Render kartu materi
-        function renderMaterials() {
-            const keyword = searchInput.value.toLowerCase();
-            
-            const filtered = bahanAjar.filter(item => {
-                const matchCategory = currentFilter === 'all' || item.kategori === currentFilter;
-                const matchKeyword = item.judul.toLowerCase().includes(keyword) || 
-                                     item.deskripsi.toLowerCase().includes(keyword) ||
-                                     item.pertemuan.toLowerCase().includes(keyword);
-                return matchCategory && matchKeyword;
+        // Render kartu dokumen
+        function renderDocuments() {
+            const keyword = searchInput.value.toLowerCase().trim();
+
+            const filtered = dokumenKuliah.filter(doc => {
+                const matchCourse = selectedCourse === 'all' || doc.matkul === selectedCourse;
+                const matchType = selectedType === 'all' || doc.jenis === selectedType;
+                const matchKeyword = doc.judul.toLowerCase().includes(keyword) ||
+                                     doc.deskripsi.toLowerCase().includes(keyword) ||
+                                     doc.matkul.toLowerCase().includes(keyword) ||
+                                     doc.label.toLowerCase().includes(keyword);
+                return matchCourse && matchType && matchKeyword;
             });
 
+            resultCount.textContent = filtered.length;
             grid.innerHTML = '';
 
             if (filtered.length === 0) {
                 emptyState.classList.remove('hidden');
             } else {
                 emptyState.classList.add('hidden');
-                filtered.forEach(item => {
+                filtered.forEach(doc => {
+                    const style = getTypeStyle(doc.jenis);
                     const card = document.createElement('a');
-                    card.href = item.link;
-                    card.className = "group block bg-white border border-slate-200 rounded-xl p-5 hover:border-blue-400 hover:shadow-md transition-all duration-200 flex flex-col justify-between";
-                    
+                    card.href = doc.link;
+                    card.className = "group bg-white border border-slate-200 rounded-xl p-5 hover:border-indigo-400 hover:shadow-md transition-all duration-200 flex flex-col justify-between";
+
                     card.innerHTML = `
                         <div>
                             <div class="flex items-center justify-between gap-2 mb-3">
-                                <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">${item.pertemuan}</span>
-                                <span class="text-xs font-medium px-2.5 py-0.5 rounded-full border ${getCategoryBadge(item.kategori)}">
-                                    ${item.kategori}
+                                <span class="inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-0.5 rounded-full border ${style.badge}">
+                                    <i data-lucide="${style.icon}" class="w-3 h-3"></i>
+                                    ${style.text}
                                 </span>
+                                <span class="text-xs font-medium text-slate-400">${doc.label}</span>
                             </div>
-                            <h3 class="text-base font-bold text-slate-900 group-hover:text-blue-600 transition-colors mb-2">
-                                ${item.judul}
+                            
+                            <p class="text-xs font-semibold text-indigo-600 mb-1 line-clamp-1">${doc.matkul}</p>
+                            <h3 class="text-base font-bold text-slate-900 group-hover:text-indigo-600 transition-colors mb-2 leading-snug">
+                                ${doc.judul}
                             </h3>
-                            <p class="text-sm text-slate-600 leading-relaxed mb-4">
-                                ${item.deskripsi}
+                            <p class="text-sm text-slate-600 leading-relaxed mb-4 line-clamp-3">
+                                ${doc.deskripsi}
                             </p>
                         </div>
-                        <div class="pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-400">
-                            <span class="flex items-center gap-1.5">
-                                <i data-lucide="calendar" class="w-3.5 h-3.5"></i>
-                                ${item.tanggal}
+
+                        <div class="pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
+                            <span class="text-slate-400 font-mono truncate max-w-[180px]" title="${doc.link}">
+                                /${doc.jenis}/
                             </span>
-                            <span class="inline-flex items-center gap-1 font-semibold text-blue-600 group-hover:translate-x-1 transition-transform">
-                                Buka Materi <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+                            <span class="inline-flex items-center gap-1 font-semibold text-indigo-600 group-hover:translate-x-1 transition-transform">
+                                Buka Halaman <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
                             </span>
                         </div>
                     `;
@@ -219,27 +411,47 @@
             lucide.createIcons();
         }
 
-        // Event Listeners
-        searchInput.addEventListener('input', renderMaterials);
-
-        filterButtons.forEach(btn => {
+        // Event Listener: Filter Mata Kuliah
+        courseButtons.forEach(btn => {
             btn.addEventListener('click', () => {
-                // Reset style tombol
-                filterButtons.forEach(b => {
-                    b.classList.remove('bg-blue-600', 'text-white');
+                courseButtons.forEach(b => {
+                    b.classList.remove('bg-indigo-600', 'text-white', 'shadow-sm');
                     b.classList.add('bg-white', 'text-slate-600', 'border', 'border-slate-200');
                 });
-                // Set active style
                 btn.classList.remove('bg-white', 'text-slate-600', 'border', 'border-slate-200');
-                btn.classList.add('bg-blue-600', 'text-white');
+                btn.classList.add('bg-indigo-600', 'text-white', 'shadow-sm');
 
-                currentFilter = btn.getAttribute('data-filter');
-                renderMaterials();
+                selectedCourse = btn.getAttribute('data-course');
+                renderDocuments();
             });
         });
 
-        // Inisialisasi awal
-        renderMaterials();
+        // Event Listener: Filter Jenis (Materi / UTS / UAS)
+        typeButtons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                typeButtons.forEach(b => {
+                    b.classList.remove('bg-slate-800', 'text-white');
+                    b.classList.add('bg-slate-100', 'text-slate-600');
+                });
+                btn.classList.remove('bg-slate-100', 'text-slate-600');
+                btn.classList.add('bg-slate-800', 'text-white');
+
+                selectedType = btn.getAttribute('data-type');
+                renderDocuments();
+            });
+        });
+
+        // Event Listener: Pencarian & Reset
+        searchInput.addEventListener('input', renderDocuments);
+
+        resetFilterBtn.addEventListener('click', () => {
+            searchInput.value = '';
+            courseButtons[0].click();
+            typeButtons[0].click();
+        });
+
+        // Render awal
+        renderDocuments();
     </script>
 </body>
 </html>
