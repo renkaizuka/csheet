@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Repositori Bahan Ajar | Kriptografi & Keamanan Siber</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons CDN -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+    <!-- Header / Navbar -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-10">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <div class="bg-blue-600 text-white p-2 rounded-lg">
+                    <i data-lucide="book-open" class="w-5 h-5"></i>
+                </div>
+                <div>
+                    <h1 class="font-bold text-slate-900 text-lg leading-tight">Bahan Ajar Mata Kuliah</h1>
+                    <p class="text-xs text-slate-500">Semester Ganjil 2026/2027</p>
+                </div>
+            </div>
+            <a href="https://github.com/username-anda/nama-repo" target="_blank" 
+               class="inline-flex items-center space-x-2 text-sm font-medium text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 px-3 py-1.5 rounded-lg transition">
+                <i data-lucide="github" class="w-4 h-4"></i>
+                <span class="hidden sm:inline">GitHub Repo</span>
+            </a>
+        </div>
+    </header>
+
+    <!-- Hero / Course Info -->
+    <section class="bg-gradient-to-br from-blue-900 via-blue-800 to-slate-900 text-white py-12">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+            <span class="inline-block bg-blue-500/20 border border-blue-400/30 text-blue-200 text-xs font-semibold px-3 py-1 rounded-full mb-3">
+                KODE MK: TIF-402
+            </span>
+            <h2 class="text-2xl sm:text-3xl font-bold mb-3">Kriptografi Terapan & Keamanan Sistem</h2>
+            <p class="text-blue-100 max-w-2xl text-sm sm:text-base leading-relaxed">
+                Kumpulan modul perkuliahan, slide interaktif, panduan praktikum lab, dan referensi studi kasus yang dapat diakses langsung melalui peramban.
+            </p>
+        </div>
+    </section>
+
+    <!-- Main Content -->
+    <main class="flex-grow max-w-5xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        
+        <!-- Search & Filter Bar -->
+        <div class="flex flex-col sm:flex-row gap-4 justify-between items-center mb-8">
+            <div class="relative w-full sm:w-80">
+                <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                <input type="text" id="searchInput" placeholder="Cari topik atau pertemuan..." 
+                       class="w-full pl-10 pr-4 py-2 bg-white border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+            </div>
+
+            <div class="flex space-x-2 w-full sm:w-auto overflow-x-auto pb-1 sm:pb-0" id="filterButtons">
+                <button data-filter="all" class="filter-btn active px-3.5 py-1.5 rounded-lg text-xs font-medium bg-blue-600 text-white transition">Semua</button>
+                <button data-filter="Teori" class="filter-btn px-3.5 py-1.5 rounded-lg text-xs font-medium bg-white text-slate-600 border border-slate-200 hover:bg-slate-100 transition">Teori</button>
+                <button data-filter="Praktikum" class="filter-btn px-3.5 py-1.5 rounded-lg text-xs font-medium bg-white text-slate-600 border border-slate-200 hover:bg-slate-100 transition">Praktikum</button>
+                <button data-filter="Tugas" class="filter-btn px-3.5 py-1.5 rounded-lg text-xs font-medium bg-white text-slate-600 border border-slate-200 hover:bg-slate-100 transition">Tugas & Proyek</button>
+            </div>
+        </div>
+
+        <!-- Materials Grid -->
+        <div id="materialsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <!-- Konten akan di-render otomatis oleh JavaScript di bawah -->
+        </div>
+
+        <!-- Empty State (Jika pencarian tidak ditemukan) -->
+        <div id="emptyState" class="hidden text-center py-12">
+            <i data-lucide="file-question" class="w-12 h-12 text-slate-300 mx-auto mb-3"></i>
+            <h3 class="text-slate-700 font-medium">Materi tidak ditemukan</h3>
+            <p class="text-slate-500 text-sm mt-1">Coba gunakan kata kunci pencarian yang lain.</p>
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200 mt-12">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row justify-between items-center text-xs text-slate-500 gap-2">
+            <p>&copy; 2026 Repositori Bahan Ajar. Dihosting menggunakan GitHub Pages.</p>
+            <p>Terakhir diperbarui: <span id="lastUpdated" class="font-medium text-slate-700">Desember 2026</span></p>
+        </div>
+    </footer>
+
+    <!-- Data & Script -->
+    <script>
+        /**
+         * KONFIGURASI DAFTAR BAHAN AJAR
+         * Cukup tambahkan atau ubah item di dalam array `bahanAjar` ini.
+         * Pastikan `link` mengarah ke path file HTML relatif di repositori GitHub Anda.
+         */
+        const bahanAjar = [
+            {
+                pertemuan: "Pertemuan 01",
+                judul: "Kontrak Perkuliahan & Pengantar Kriptografi",
+                deskripsi: "RPS, aturan penilaian, sejarah kriptografi klasik, dan konsep dasar kerahasiaan, integritas, serta autentikasi.",
+                kategori: "Teori",
+                tanggal: "02 Sep 2026",
+                link: "./materi/pertemuan-01-pengantar.html"
+            },
+            {
+                pertemuan: "Pertemuan 02",
+                judul: "Kriptografi Simetris: Block Cipher & AES",
+                deskripsi: "Struktur jaringan Feistel, operasi substitusi-permutasi, dan cara kerja standar enkripsi AES-128/256.",
+                kategori: "Teori",
+                tanggal: "09 Sep 2026",
+                link: "./materi/pertemuan-02-aes.html"
+            },
+            {
+                pertemuan: "Pertemuan 03",
+                judul: "Lab 1: Implementasi Enkripsi & Hashing dengan OpenSSL",
+                deskripsi: "Panduan praktikum command-line menggunakan OpenSSL untuk enkripsi file, pembuatan kunci, dan verifikasi SHA-256.",
+                kategori: "Praktikum",
+                tanggal: "16 Sep 2026",
+                link: "./materi/pertemuan-03-lab-openssl.html"
+            },
+            {
+                pertemuan: "Pertemuan 04",
+                judul: "Kriptografi Kunci Publik (RSA & ECC)",
+                deskripsi: "Teori bilangan prima, aritmetika modular, pembangkitan pasangan kunci RSA, serta pengenalan Elliptic Curve Cryptography.",
+                kategori: "Teori",
+                tanggal: "23 Sep 2026",
+                link: "./materi/pertemuan-04-kunci-publik.html"
+            },
+            {
+                pertemuan: "Pertemuan 05",
+                judul: "Digital Signature & Public Key Infrastructure (PKI)",
+                deskripsi: "Mekanisme tanda tangan digital, sertifikat X.509, Certificate Authority (CA), dan rantai kepercayaan TLS/HTTPS.",
+                kategori: "Teori",
+                tanggal: "30 Sep 2026",
+                link: "./materi/pertemuan-05-pki.html"
+            },
+            {
+                pertemuan: "Pertemuan 06",
+                judul: "Spesifikasi Tugas Besar / Capstone Project",
+                deskripsi: "Panduan pengerjaan proyek akhir, pembagian kelompok, arsitektur sistem yang diwajibkan, dan rubrik evaluasi.",
+                kategori: "Tugas",
+                tanggal: "07 Okt 2026",
+                link: "./materi/pertemuan-06-spesifikasi-tugas.html"
+            }
+        ];
+
+        const grid = document.getElementById('materialsGrid');
+        const searchInput = document.getElementById('searchInput');
+        const filterButtons = document.querySelectorAll('.filter-btn');
+        const emptyState = document.getElementById('emptyState');
+
+        let currentFilter = 'all';
+
+        // Warna badge berdasarkan kategori
+        function getCategoryBadge(kategori) {
+            switch(kategori) {
+                case 'Teori': return 'bg-blue-50 text-blue-700 border-blue-200';
+                case 'Praktikum': return 'bg-emerald-50 text-emerald-700 border-emerald-200';
+                case 'Tugas': return 'bg-amber-50 text-amber-700 border-amber-200';
+                default: return 'bg-slate-100 text-slate-700 border-slate-200';
+            }
+        }
+
+        // Render kartu materi
+        function renderMaterials() {
+            const keyword = searchInput.value.toLowerCase();
+            
+            const filtered = bahanAjar.filter(item => {
+                const matchCategory = currentFilter === 'all' || item.kategori === currentFilter;
+                const matchKeyword = item.judul.toLowerCase().includes(keyword) || 
+                                     item.deskripsi.toLowerCase().includes(keyword) ||
+                                     item.pertemuan.toLowerCase().includes(keyword);
+                return matchCategory && matchKeyword;
+            });
+
+            grid.innerHTML = '';
+
+            if (filtered.length === 0) {
+                emptyState.classList.remove('hidden');
+            } else {
+                emptyState.classList.add('hidden');
+                filtered.forEach(item => {
+                    const card = document.createElement('a');
+                    card.href = item.link;
+                    card.className = "group block bg-white border border-slate-200 rounded-xl p-5 hover:border-blue-400 hover:shadow-md transition-all duration-200 flex flex-col justify-between";
+                    
+                    card.innerHTML = `
+                        <div>
+                            <div class="flex items-center justify-between gap-2 mb-3">
+                                <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">${item.pertemuan}</span>
+                                <span class="text-xs font-medium px-2.5 py-0.5 rounded-full border ${getCategoryBadge(item.kategori)}">
+                                    ${item.kategori}
+                                </span>
+                            </div>
+                            <h3 class="text-base font-bold text-slate-900 group-hover:text-blue-600 transition-colors mb-2">
+                                ${item.judul}
+                            </h3>
+                            <p class="text-sm text-slate-600 leading-relaxed mb-4">
+                                ${item.deskripsi}
+                            </p>
+                        </div>
+                        <div class="pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-400">
+                            <span class="flex items-center gap-1.5">
+                                <i data-lucide="calendar" class="w-3.5 h-3.5"></i>
+                                ${item.tanggal}
+                            </span>
+                            <span class="inline-flex items-center gap-1 font-semibold text-blue-600 group-hover:translate-x-1 transition-transform">
+                                Buka Materi <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+                            </span>
+                        </div>
+                    `;
+                    grid.appendChild(card);
+                });
+            }
+            lucide.createIcons();
+        }
+
+        // Event Listeners
+        searchInput.addEventListener('input', renderMaterials);
+
+        filterButtons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                // Reset style tombol
+                filterButtons.forEach(b => {
+                    b.classList.remove('bg-blue-600', 'text-white');
+                    b.classList.add('bg-white', 'text-slate-600', 'border', 'border-slate-200');
+                });
+                // Set active style
+                btn.classList.remove('bg-white', 'text-slate-600', 'border', 'border-slate-200');
+                btn.classList.add('bg-blue-600', 'text-white');
+
+                currentFilter = btn.getAttribute('data-filter');
+                renderMaterials();
+            });
+        });
+
+        // Inisialisasi awal
+        renderMaterials();
+    </script>
+</body>
+</html>
