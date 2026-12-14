@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8"><title>Cheatsheet Jaringan Komputer Lanjut</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+@page{size:A4;margin:0}
+:root{--ink:#1c2541;--ac:#0b6e6e;--soft:#e8f1f1;--line:#b9c6c6;--hl:#fff3cd}
+*{box-sizing:border-box}
+body{margin:0;background:#cfd6d6;font:8.4pt/1.38 Charter,Georgia,serif;color:#111}
+.page{width:210mm;height:297mm;margin:8mm auto;background:#fff;padding:11mm 12mm;overflow:hidden;page-break-after:always;break-after:page;position:relative}
+@media print{body{background:#fff}.page{margin:0}}
+h1{font:700 17pt/1.1 "Helvetica Neue",Arial,sans-serif;color:var(--ink);margin:0 0 2mm}
+h2{font:700 10.5pt "Helvetica Neue",Arial,sans-serif;color:#fff;background:var(--ink);padding:1mm 2.5mm;margin:3mm 0 1.5mm}
+h3{font:700 8.8pt "Helvetica Neue",Arial,sans-serif;color:var(--ac);margin:2mm 0 .5mm}
+p{margin:0 0 1mm}ul{margin:0 0 1mm;padding-left:4mm}li{margin:0}
+.cols{columns:2;column-gap:6mm}.cols>*{break-inside:avoid}
+.box{border:1px solid var(--line);background:var(--soft);padding:1.5mm 2.5mm;margin:1mm 0;break-inside:avoid}
+.f{background:var(--hl);padding:0 1mm;font-family:Consolas,Menlo,monospace;font-size:8pt}
+table{border-collapse:collapse;width:100%;margin:1mm 0;font-size:7.8pt;break-inside:avoid}
+td,th{border:1px solid var(--line);padding:.5mm 1.5mm;text-align:left;vertical-align:top}
+th{background:var(--soft);font-family:"Helvetica Neue",Arial,sans-serif}
+.foot{position:absolute;bottom:6mm;left:12mm;right:12mm;font:7pt Arial,sans-serif;color:#667;display:flex;justify-content:space-between}
+.q{border-left:3px solid var(--ac);padding-left:2.5mm;margin:1.5mm 0}
+.a{color:#143;}
+</style></head><body>
+
+<!-- HALAMAN 1 -->
+<section class="page">
+<h1>Cheatsheet Jaringan Komputer Lanjut</h1>
+<p>Ringkasan tiga capaian pembelajaran, soal latihan, dan jawaban tugas sebelumnya.</p>
+<h2>CP 1 · Lapisan Jaringan: Bidang Data &amp; Bidang Kontrol</h2>
+<div class="cols">
+<h3>Bidang data vs kontrol</h3>
+<p><b>Data plane</b>: penerusan paket per-router (lookup tabel, longest-prefix match). <b>Control plane</b>: menentukan rute (protokol routing per-router atau SDN dengan kontroler logis terpusat, OpenFlow match+action).</p>
+<h3>Datagram IPv4</h3>
+<p>Header min 20 B: versi, TTL, protokol (6=TCP, 17=UDP), checksum, IP sumber/tujuan. Panjang total = header + data.</p>
+<div class="box"><b>Fragmentasi</b>: data/frag = ⌊(MTU−20)/8⌋×8. Offset = byte awal data ÷ 8. MF=1 kecuali fragmen terakhir. ID sama; perakitan hanya di host tujuan.</div>
+<h3>Pengalamatan &amp; CIDR</h3>
+<p>Format a.b.c.d/x. Host per subnet = 2<sup>32−x</sup> − 2. Mask /26 = 255.255.255.192. Longest-prefix match dipakai saat beberapa entri cocok. DHCP memberi IP, mask, gateway, DNS (DORA: Discover, Offer, Request, Ack).</p>
+<h3>NAT</h3>
+<p>Router menulis ulang (IP privat, port) ↔ (IP publik, port baru) dalam tabel translasi. Kelemahan: melanggar end-to-end, host internal sulit diakses dari luar, masalah protokol dengan IP di payload, menunda IPv6.</p>
+<h3>IPv6</h3>
+<p>Alamat 128-bit, header tetap 40 B, tanpa fragmentasi di router dan tanpa checksum. Transisi dengan <i>tunneling</i> (IPv6 dalam IPv4).</p>
+<h3>Algoritma routing</h3>
+<p><b>Link-state (Dijkstra)</b>: tiap node tahu seluruh topologi; OSPF. Kompleksitas O(n²).</p>
+<p><b>Distance vector (Bellman-Ford)</b>: <span class="f">D<sub>x</sub>(y)=min<sub>v</sub>{c(x,v)+D<sub>v</sub>(y)}</span>. Hanya bertukar dengan tetangga; RIP.</p>
+<div class="box"><b>Count-to-infinity</b>: kabar buruk merambat lambat karena rute basi saling bergantung. <b>Poisoned reverse</b>: jika z lewat y untuk ke x, z mengiklankan D<sub>z</sub>(x)=∞ ke y. Tidak menyelesaikan loop ≥3 node.</div>
+<h3>Antar-AS &amp; ICMP</h3>
+<p>Intra-AS: OSPF/RIP. Antar-AS: <b>BGP</b> (eBGP/iBGP, atribut AS-PATH, NEXT-HOP, kebijakan <i>hot potato</i>). ICMP: ping (echo), traceroute (TTL expired), unreachable.</p>
+</div>
+
+<h2>CP 2 · Lapisan Tautan, LAN, Nirkabel &amp; Seluler</h2>
+<div class="cols">
+<h3>Deteksi &amp; koreksi galat</h3>
+<p><b>Paritas 2D</b>: baris dan kolom salah menunjuk satu bit rusak, dapat dikoreksi. <b>CRC</b>: data D digeser r bit (r = derajat G), dibagi G dengan XOR; sisa = CRC. Frame = D + sisa; penerima membagi dengan G, sisa 0 berarti benar.</p>
+<h3>Akses jamak</h3>
+<table><tr><th>Protokol</th><th>Efisiensi</th></tr>
+<tr><td>Slotted ALOHA</td><td class="f">Np(1−p)<sup>N−1</sup> → 1/e ≈ 0,368</td></tr>
+<tr><td>Pure ALOHA</td><td class="f">Np(1−p)<sup>2(N−1)</sup> → 1/2e ≈ 0,184</td></tr>
+<tr><td>CSMA/CD</td><td>Dengar sebelum kirim, deteksi tabrakan, backoff eksponensial biner (Ethernet)</td></tr></table>
+<p>Pembagian kanal: TDMA, FDMA. Bergiliran: polling, token passing.</p>
+<h3>MAC, ARP, switch</h3>
+<p>MAC 48-bit tetap; IP berubah. <b>ARP</b> memetakan IP→MAC dalam satu subnet (broadcast query, unicast reply). Frame antar-subnet: IP tetap ujung ke ujung, MAC berganti tiap hop. <b>Switch</b>: <i>self-learning</i>, filter &amp; forward berdasarkan tabel MAC, setiap port domain tabrakan terpisah. VLAN memisahkan domain broadcast.</p>
+<h3>Nirkabel &amp; seluler</h3>
+<p><b>802.11</b>: CSMA/CA, ACK per frame, RTS/CTS mengatasi <i>hidden terminal</i> (A dan C tidak saling mendengar, keduanya menjangkau B). Mode infrastruktur memakai AP dan BSS. Alamat frame: 3 alamat MAC (STA, AP, router).</p>
+<p><b>Seluler</b>: sel + BS; komponen inti 4G: MME, HSS, S-GW, P-GW. <b>Mobilitas</b>: home network/agent dan foreign agent; routing tidak langsung vs langsung; handover antar BS.</p>
+</div>
+<div class="foot"><span>Jaringan Komputer Lanjut</span><span>1 / 5</span></div>
+</section>
+
+<!-- HALAMAN 2 -->
+<section class="page">
+<h2 style="margin-top:0">CP 3 · Keamanan Jaringan &amp; Kualitas Layanan</h2>
+<div class="cols">
+<h3>Tujuan keamanan</h3>
+<p><b>Kerahasiaan, integritas, autentikasi, ketersediaan (non-repudiation)</b>. Ancaman: sniffing, spoofing, MITM, DoS/DDoS, malware.</p>
+<h3>Kriptografi</h3>
+<p><b>Simetris</b> (AES, kunci sama, cepat). <b>Asimetris</b> (RSA, kunci publik/privat). Praktik: asimetris untuk bertukar kunci sesi, simetris untuk data.</p>
+<div class="box"><b>RSA</b>: pilih p, q → <span class="f">n=pq</span>, <span class="f">z=(p−1)(q−1)</span>; pilih e relatif prima z; <span class="f">ed≡1 (mod z)</span>. Publik (n,e), privat (n,d). Enkripsi <span class="f">c=m<sup>e</sup> mod n</span>, dekripsi <span class="f">m=c<sup>d</sup> mod n</span>. Gunakan kuadrat berulang untuk pangkat besar.</div>
+<p><b>Diffie-Hellman</b>: A=g<sup>a</sup> mod p, B=g<sup>b</sup> mod p, kunci K=B<sup>a</sup>=A<sup>b</sup> mod p.</p>
+<h3>Integritas &amp; autentikasi</h3>
+<p><b>Hash</b> (SHA-256) + <b>tanda tangan digital</b> (hash dienkripsi kunci privat). <b>Sertifikat</b> dari CA mengikat identitas ke kunci publik. <b>Nonce</b> mencegah <i>replay</i>. <b>MAC/HMAC</b> menjamin integritas dengan kunci bersama.</p>
+<h3>Protokol aman</h3>
+<p><b>TLS</b> (HTTPS): handshake (sertifikat, kunci sesi), lalu record terenkripsi. <b>IPsec</b>: AH/ESP, mode transport/tunnel, dasar VPN. <b>WPA2/3</b> untuk Wi-Fi.</p>
+<h3>Firewall &amp; IDS</h3>
+<p><b>Stateless</b>: nilai tiap paket (alamat, protokol, port, flag). <b>Stateful</b>: melacak koneksi sehingga balasan sah otomatis lolos. <b>Application gateway</b>: inspeksi aplikasi/proxy. <b>IDS/IPS</b>: DPI, tanda-tangan, deteksi anomali.</p>
+<h3>Multimedia &amp; QoS</h3>
+<p>Jitter diatasi dengan <i>playout buffer</i>. Metrik: delay, jitter, loss, throughput. <b>Penjadwalan</b>: FIFO (tanpa isolasi), priority (starvation kelas rendah), round robin, <b>WFQ</b> (jatah ∝ bobot).</p>
+<div class="box"><b>WFQ</b>: <span class="f">R<sub>i</sub>=(w<sub>i</sub>/Σw<sub>aktif</sub>)·C</span>. Kelas diam, sisa dibagi ulang (work-conserving).</div>
+<p><b>Token bucket</b>: rata-rata laju r, burst ≤ b. Dalam waktu t data maksimum = b + r·t. Dipakai <i>policing/shaping</i>. <b>DiffServ</b>: penandaan kelas di header (DSCP). <b>IntServ</b>: reservasi per-flow (RSVP).</p>
+</div>
+
+<h2>Studi Kasus Latihan (jawaban ringkas di bawah tiap soal)</h2>
+<div class="q"><b>L1a.</b> Datagram 5.000 B (termasuk header 20 B), MTU 1.400 B. Tentukan jumlah fragmen, panjang total, offset, dan flag.
+<div class="a"><i>Data 4.980 B; maks per fragmen ⌊1.380/8⌋×8 = 1.376 B → 4 fragmen.</i>
+<table><tr><th>Frag</th><th>Data</th><th>Panjang total</th><th>Offset</th><th>MF</th></tr>
+<tr><td>1</td><td>1.376</td><td>1.396</td><td>0</td><td>1</td></tr>
+<tr><td>2</td><td>1.376</td><td>1.396</td><td>172</td><td>1</td></tr>
+<tr><td>3</td><td>1.376</td><td>1.396</td><td>344</td><td>1</td></tr>
+<tr><td>4</td><td>852</td><td>872</td><td>516</td><td>0</td></tr></table></div></div>
+<div class="q"><b>L1b.</b> Blok 192.168.10.0/24 dibagi menjadi 4 subnet sama besar. Tulis tiap subnet dan jumlah host.
+<div class="a"><i>Pinjam 2 bit → /26, 62 host/subnet: 192.168.10.0/26, .64/26, .128/26, .192/26.</i></div></div>
+<div class="q"><b>L1c.</b> Node x bertetangga dengan y (biaya 4) dan z (biaya 1); y–z berbiaya 2. Hitung vektor jarak x.
+<div class="a"><i>D<sub>x</sub>(y)=min{4, 1+2}=3 (via z); D<sub>x</sub>(z)=min{1, 4+2}=1. Vektor x = (x:0, y:3, z:1).</i></div></div>
+<div class="foot"><span>Jaringan Komputer Lanjut</span><span>2 / 5</span></div>
+</section>
+
+<!-- HALAMAN 3 -->
+<section class="page">
+<h2 style="margin-top:0">Studi Kasus Latihan (lanjutan)</h2>
+<div class="q"><b>L2a.</b> Data 1101011 dikirim dengan CRC, generator G = 1001. Hitung bit CRC dan frame yang dikirim.
+<div class="a"><i>r = 3, D·2³ = 1101011000. Pembagian XOR dengan 1001 menghasilkan sisa <b>111</b>. Cek polinomial: x³≡1 → x⁹+x⁸+x⁶+x⁴+x³ ≡ 1+x²+1+x+1 = x²+x+1 = 111. Frame = <b>1101011111</b>.</i></div></div>
+<div class="q"><b>L2b.</b> Pure ALOHA dengan N = 4 dan p = 0,25. Hitung efisiensi dan bandingkan dengan slotted ALOHA (soal sebelumnya).
+<div class="a"><i>Pure: Np(1−p)<sup>2(N−1)</sup> = 1 × 0,75⁶ = <b>0,178 (17,8%)</b>. Slotted: 0,422. Slotted hampir dua kali lipat karena jendela tabrakan berkurang dari 2 slot menjadi 1 slot. Batas N→∞: 1/2e ≈ 18,4% vs 1/e ≈ 36,8%.</i></div></div>
+<div class="q"><b>L2c.</b> Jelaskan masalah <i>hidden terminal</i> pada WLAN dan solusinya.
+<div class="a"><i>A dan C berada di luar jangkauan satu sama lain, keduanya dalam jangkauan AP B. Carrier sense A tidak mendengar C sehingga keduanya mengirim dan bertabrakan di B. Solusi: RTS/CTS. A mengirim RTS, B membalas CTS yang didengar C, sehingga C menunda kirim selama durasi yang tertera (NAV).</i></div></div>
+<div class="q"><b>L3a.</b> RSA dengan p = 7, q = 11, e = 13. Hitung n, z, d, lalu enkripsi m = 5.
+<div class="a"><i>n = 77, z = 60. 13d ≡ 1 (mod 60): 13×37 = 481 = 8×60+1 → <b>d = 37</b>. Enkripsi: 5¹³ mod 77: 5²=25, 5⁴=9, 5⁸=4 → 5¹³ = 5⁸·5⁴·5 = 4·9·5 = 180 ≡ <b>26</b>. Dekripsi: 26³⁷ mod 77 = 5.</i></div></div>
+<div class="q"><b>L3b.</b> Diffie-Hellman dengan p = 23, g = 5; Alice memilih a = 6, Bob b = 15. Hitung kunci bersama.
+<div class="a"><i>A = 5⁶ mod 23 = 8; B = 5¹⁵ mod 23 = 19. Alice: 19⁶ mod 23 = 2. Bob: 8¹⁵ mod 23 = 2. <b>K = 2</b>.</i></div></div>
+<div class="q"><b>L3c.</b> Tautan 12 Mbps memakai WFQ berbobot 3:2:1. Hitung laju minimum tiap kelas, dan laju kelas lain jika kelas 2 tidak aktif.
+<div class="a"><i>Total bobot 6: <b>6, 4, 2 Mbps</b>. Jika kelas 2 diam, bobot aktif 3+1 = 4: kelas 1 = 9 Mbps, kelas 3 = 3 Mbps.</i></div></div>
+
+<h2>Jawaban Tugas · Bab 1 Lapisan Jaringan</h2>
+<div class="cols">
+<h3>1a. Fragmentasi (4.000 B, MTU 1.500)</h3>
+<p>Data = 3.980 B; maks per fragmen 1.480 B (kelipatan 8) → <b>3 fragmen</b>.</p>
+<table><tr><th>Frag</th><th>Data</th><th>Total</th><th>Offset</th><th>MF</th></tr>
+<tr><td>1</td><td>1.480</td><td>1.500</td><td>0</td><td>1</td></tr>
+<tr><td>2</td><td>1.480</td><td>1.500</td><td>185</td><td>1</td></tr>
+<tr><td>3</td><td>1.020</td><td>1.040</td><td>370</td><td>0</td></tr></table>
+<h3>1b. Tabel NAT</h3>
+<table><tr><th>WAN</th><th>LAN</th></tr>
+<tr><td>138.76.29.7, 5001</td><td>10.0.0.1, 3345</td></tr>
+<tr><td>138.76.29.7, 5002</td><td>10.0.0.2, 3345</td></tr>
+<tr><td>138.76.29.7, 5003</td><td>10.0.0.3, 3345</td></tr></table>
+<p>Tujuan semua paket: 128.119.40.186:80. Router membedakan host lewat port WAN unik.</p>
+<p><b>Kelemahan</b>: (1) melanggar end-to-end; host internal tidak bisa dihubungi dari luar tanpa port forwarding; (2) ±60 ribu koneksi per IP publik, protokol dengan IP di payload (FTP aktif, SIP) bermasalah, menunda IPv6.</p>
+<h3>1c. Distance vector</h3>
+<p>D<sub>x</sub>(y)=min{2+0, 7+1}=<b>2</b>; D<sub>x</sub>(z)=min{2+1, 7+0}=<b>3</b>. Vektor x = (0, 2, 3).</p>
+<p><b>Count-to-infinity</b> (x–y jadi 60): y mengira z punya rute ke x (D<sub>z</sub>(x)=3, via y sendiri), jadi D<sub>y</sub>(x)=1+3=4. z lalu 1+4=5, y 6, z 7, y 8... saling menaikkan sampai nilai lebih kecil dari jalur langsung; paket berputar y↔z.</p>
+<p><b>Poisoned reverse</b>: z mengiklankan D<sub>z</sub>(x)=∞ ke y. Maka y tetap 60 langsung, z memakai jalur langsung 7, y memperbarui ke 1+7=8 via z. Konvergen tanpa loop (untuk loop dua node).</p>
+</div>
+<div class="foot"><span>Jaringan Komputer Lanjut</span><span>3 / 5</span></div>
+</section>
+
+<!-- HALAMAN 4 -->
+<section class="page">
+<h2 style="margin-top:0">Jawaban Tugas · Bab 2 Lapisan Tautan</h2>
+<div class="cols">
+<h3>2a. Paritas genap 2D</h3>
+<p>Baris 3 (0 0 1 0) berjumlah 1 (ganjil) tetapi paritasnya 0 → salah. Kolom 2 (0,1,0,1) genap tetapi paritasnya 1 → salah. Titik potong: <b>baris 3, kolom 2</b> (bit terbaca 0).</p>
+<p>Perbaikan: balik bit itu menjadi <b>1</b>. Baris 3 menjadi 0 1 1 0 (genap) dan kolom 2 kembali genap.</p>
+<h3>2b. Slotted ALOHA</h3>
+<p>Efisiensi = Np(1−p)<sup>N−1</sup> = 4 × 0,25 × 0,75³ = <b>0,4219 (42,2%)</b>. Untuk N→∞ efisiensi maksimum = 1/e ≈ <b>36,8%</b>. Nilai N=4 lebih tinggi karena node sedikit (tabrakan lebih jarang); p = 1/N = 0,25 sudah optimum.</p>
+<h3>2c. ARP dan isi frame</h3>
+<p>ARP memetakan IP→MAC di satu subnet. A melakukan ARP untuk MAC antarmuka router (subnet 1); router melakukan ARP untuk MAC B (subnet 2).</p>
+<table><tr><th></th><th>MAC src</th><th>MAC dst</th><th>IP src</th><th>IP dst</th></tr>
+<tr><td>Subnet 1</td><td>MAC A</td><td>MAC router (if-1)</td><td>IP A</td><td>IP B</td></tr>
+<tr><td>Subnet 2</td><td>MAC router (if-2)</td><td>MAC B</td><td>IP A</td><td>IP B</td></tr></table>
+<p>IP tetap ujung ke ujung; MAC berubah tiap hop.</p>
+</div>
+
+<h2>Jawaban Tugas · Bab 3 Keamanan &amp; QoS</h2>
+<div class="cols">
+<h3>3a. RSA (p=5, q=11, e=3, m=8)</h3>
+<p>n = 55; z = 4×10 = 40; 3d ≡ 1 (mod 40) → 3×27 = 81 = 2×40+1 → <b>d = 27</b>.</p>
+<p>Enkripsi: c = 8³ mod 55 = 512 mod 55 = <b>17</b>.</p>
+<p>Dekripsi: 17² ≡ 14, 17⁴ ≡ 31, 17⁸ ≡ 26, 17¹⁶ ≡ 16 (mod 55). 27 = 16+8+2+1 → 16×26=416≡31; 31×14=434≡49; 49×17=833≡8. Hasil <b>m = 8</b> ✓.</p>
+<h3>3c. WFQ 8 Mbps, bobot 2:1:1</h3>
+<p>Total bobot 4 → kelas 1 = <b>4 Mbps</b>, kelas 2 = <b>2 Mbps</b>, kelas 3 = <b>2 Mbps</b>. Jika kelas 3 diam: kelas 1 = 5,33 Mbps, kelas 2 = 2,67 Mbps.</p>
+<table><tr><th>Skema</th><th>Perilaku</th></tr>
+<tr><td>FIFO</td><td>Satu antrean, tanpa isolasi; flow agresif menaikkan delay yang lain, tanpa jaminan laju.</td></tr>
+<tr><td>Priority</td><td>Kelas atas dilayani dulu, delay rendah, tetapi kelas bawah bisa <i>starvation</i>.</td></tr>
+<tr><td>WFQ</td><td>Jatah minimum sesuai bobot, adil dan tanpa starvation; lebih kompleks, tanpa prioritas mutlak.</td></tr></table>
+</div>
+<h3>3b. Aturan firewall packet filter (jaringan internal 222.22.0.0/16, server 222.22.1.10)</h3>
+<table><tr><th>No</th><th>Arah</th><th>Sumber</th><th>Tujuan</th><th>Proto</th><th>Port sumber→tujuan</th><th>Aksi</th></tr>
+<tr><td>1</td><td>Masuk</td><td>Any</td><td>222.22.1.10</td><td>TCP</td><td>any→80</td><td>Allow</td></tr>
+<tr><td>2</td><td>Masuk</td><td>Any</td><td>222.22.1.10</td><td>TCP</td><td>any→443</td><td>Allow</td></tr>
+<tr><td>3</td><td>Keluar</td><td>222.22.1.10</td><td>Any</td><td>TCP</td><td>80/443→any (ACK=1)</td><td>Allow</td></tr>
+<tr><td>4</td><td>Keluar</td><td>222.22.0.0/16</td><td>Any</td><td>UDP</td><td>any→53</td><td>Allow</td></tr>
+<tr><td>5</td><td>Masuk</td><td>Any</td><td>222.22.0.0/16</td><td>UDP</td><td>53→any</td><td>Allow (balasan DNS)</td></tr>
+<tr><td>6</td><td>Masuk</td><td>Any</td><td>222.22.0.0/16</td><td>TCP</td><td>any→any</td><td><b>Deny</b></td></tr>
+<tr><td>7</td><td>Semua</td><td>Any</td><td>Any</td><td>Any</td><td>any→any</td><td>Deny (default)</td></tr></table>
+<p><b>Kelebihan stateful vs stateless</b>: melacak status koneksi sehingga balasan sah lolos otomatis tanpa aturan ACK manual; paket liar yang bukan bagian koneksi (ACK palsu, pemindaian) dijatuhkan; koneksi menganggur di-timeout; dapat memeriksa sampai tingkat aplikasi (misalnya FTP). Aturan lebih sederhana dan lebih aman.</p>
+<div class="foot"><span>Jaringan Komputer Lanjut</span><span>4 / 5</span></div>
+</section>
+
+<!-- HALAMAN 5 -->
+<section class="page">
+<h1>Rumus &amp; Pola Soal Cepat</h1>
+<table>
+<tr><th style="width:30%">Topik</th><th>Rumus / langkah</th></tr>
+<tr><td>Fragmentasi</td><td>Data = total − 20 · data/frag = ⌊(MTU−20)/8⌋×8 · jumlah = ⌈data/data per frag⌉ · offset = awal ÷ 8 · MF=0 di fragmen terakhir</td></tr>
+<tr><td>Subnetting</td><td>Host = 2<sup>32−x</sup> − 2 · blok = 256 − nilai oktet mask · subnet = 2<sup>bit pinjam</sup></td></tr>
+<tr><td>Distance vector</td><td>D<sub>x</sub>(y) = min{c(x,v)+D<sub>v</sub>(y)} · cek ulang tiap tetangga · poisoned reverse = iklankan ∞ ke tetangga yang menjadi next-hop</td></tr>
+<tr><td>Dijkstra</td><td>Mulai dari sumber, pilih node terdekat yang belum final, relaksasi tetangga, ulangi sampai semua node final</td></tr>
+<tr><td>Paritas 2D</td><td>Baris salah ∩ kolom salah = bit rusak (balik untuk koreksi). Satu galat saja terdeteksi bila hanya baris/kolom salah</td></tr>
+<tr><td>CRC</td><td>Tambah r nol, bagi XOR dengan G, sisa = CRC, kirim D+CRC. Penerima: sisa 0 → benar</td></tr>
+<tr><td>ALOHA</td><td>Slotted: Np(1−p)<sup>N−1</sup>, max 1/e · Pure: Np(1−p)<sup>2(N−1)</sup>, max 1/2e · p optimum = 1/N</td></tr>
+<tr><td>ARP / frame</td><td>IP src/dst tetap; MAC src/dst diganti tiap hop; router punya 1 MAC per antarmuka</td></tr>
+<tr><td>RSA</td><td>n=pq · z=(p−1)(q−1) · ed≡1 mod z · c=m<sup>e</sup> mod n · m=c<sup>d</sup> mod n · kuadrat berulang untuk pangkat besar</td></tr>
+<tr><td>Diffie-Hellman</td><td>A=g<sup>a</sup> mod p · B=g<sup>b</sup> mod p · K=B<sup>a</sup> mod p=A<sup>b</sup> mod p</td></tr>
+<tr><td>Firewall</td><td>Urutan aturan penting (cocok pertama menang) · akhiri dengan default deny · stateful mengurus balasan otomatis</td></tr>
+<tr><td>WFQ / token bucket</td><td>R<sub>i</sub> = w<sub>i</sub>/Σw<sub>aktif</sub> × C · data maks dalam t detik = b + r·t</td></tr>
+</table>
+
+<h2>Perbandingan konsep yang sering ditanyakan</h2>
+<table>
+<tr><th></th><th>Pilihan A</th><th>Pilihan B</th></tr>
+<tr><td>Routing</td><td>Link-state: topologi penuh, cepat konvergen, beban pesan besar</td><td>Distance vector: hanya tetangga, sederhana, rentan count-to-infinity</td></tr>
+<tr><td>Intra vs antar-AS</td><td>OSPF/RIP: fokus performa</td><td>BGP: fokus kebijakan dan skala</td></tr>
+<tr><td>Hub vs switch</td><td>Hub: satu domain tabrakan</td><td>Switch: tabel MAC, tiap port domain tabrakan sendiri</td></tr>
+<tr><td>CSMA/CD vs CSMA/CA</td><td>CD: deteksi tabrakan (kabel)</td><td>CA: hindari tabrakan, ACK, RTS/CTS (nirkabel)</td></tr>
+<tr><td>Simetris vs asimetris</td><td>Cepat, kunci dibagi sebelumnya</td><td>Lambat, tanpa kunci bersama, dasar tanda tangan digital</td></tr>
+<tr><td>Stateless vs stateful</td><td>Per paket, murah, rawan spoofing</td><td>Tabel koneksi, lebih aman, memakai memori</td></tr>
+<tr><td>FIFO / Priority / WFQ</td><td>FIFO tanpa jaminan; priority berisiko starvation</td><td>WFQ memberi jatah minimum proporsional</td></tr>
+</table>
+
+<h2>Daftar periksa sebelum ujian</h2>
+<div class="cols">
+<ul>
+<li>Hafal rumus fragmentasi dan kelipatan 8 untuk offset.</li>
+<li>Latih tabel DV satu iterasi penuh dan simulasi count-to-infinity.</li>
+<li>Bedakan MAC dan IP dalam frame lintas router.</li>
+<li>Latih pembagian XOR CRC dan eksponen modular RSA.</li>
+<li>Selalu tulis asumsi pada soal firewall (jaringan internal, arah).</li>
+<li>Cek hasil: dekripsi RSA harus kembali ke m; pengecekan CRC bersisa 0.</li>
+</ul>
+</div>
+<div class="box"><b>Tips:</b> pada soal hitungan tulis rumus, substitusi angka, lalu hasil akhir bertanda tebal. Untuk soal penjelasan, tulis definisi, mekanisme, lalu kelebihan/kekurangan.</div>
+<div class="foot"><span>Jaringan Komputer Lanjut</span><span>5 / 5</span></div>
+</section>
+</body></html>
