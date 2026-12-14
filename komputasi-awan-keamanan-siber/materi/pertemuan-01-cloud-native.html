@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Konsep Dasar Keamanan Siber</title>
+    <style>
+        :root {
+            --bg: #f4f7fb;
+            --card: #ffffff;
+            --text: #1f2937;
+            --muted: #4b5563;
+            --accent: #0f766e;
+            --accent-light: #ccfbf1;
+            --border: #e5e7eb;
+            --code-bg: #f3f4f6;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.7;
+        }
+
+        .container {
+            max-width: 960px;
+            margin: 0 auto;
+            padding: 32px 20px 60px;
+        }
+
+        header {
+            background: linear-gradient(135deg, #0f766e, #115e59);
+            color: #ffffff;
+            padding: 36px 20px;
+            text-align: center;
+            border-radius: 0 0 24px 24px;
+            box-shadow: 0 8px 24px rgba(15, 118, 110, 0.25);
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 1.9rem;
+            letter-spacing: 0.3px;
+        }
+
+        header p {
+            margin: 10px 0 0;
+            opacity: 0.92;
+            font-size: 1rem;
+        }
+
+        section {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 24px 28px;
+            margin-top: 24px;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.04);
+        }
+
+        h2 {
+            margin-top: 0;
+            color: var(--accent);
+            font-size: 1.35rem;
+            border-bottom: 2px solid var(--accent-light);
+            padding-bottom: 10px;
+        }
+
+        h3 {
+            color: #111827;
+            font-size: 1.1rem;
+            margin-top: 22px;
+            margin-bottom: 8px;
+        }
+
+        p {
+            margin: 10px 0;
+            color: var(--muted);
+        }
+
+        ul, ol {
+            padding-left: 22px;
+            margin: 10px 0;
+        }
+
+        li {
+            margin-bottom: 8px;
+            color: var(--muted);
+        }
+
+        strong {
+            color: var(--text);
+        }
+
+        .highlight {
+            background: var(--accent-light);
+            color: #134e4a;
+            padding: 2px 6px;
+            border-radius: 6px;
+            font-weight: 600;
+        }
+
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 16px;
+            margin-top: 16px;
+        }
+
+        .mini-card {
+            background: #f9fafb;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 16px;
+        }
+
+        .mini-card h4 {
+            margin: 0 0 8px;
+            color: var(--accent);
+            font-size: 1rem;
+        }
+
+        .mini-card p {
+            margin: 0;
+            font-size: 0.95rem;
+        }
+
+        code {
+            background: var(--code-bg);
+            padding: 2px 6px;
+            border-radius: 5px;
+            font-family: Consolas, Monaco, monospace;
+            font-size: 0.92em;
+            color: #111827;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 36px;
+            color: #6b7280;
+            font-size: 0.9rem;
+        }
+
+        @media (max-width: 600px) {
+            header h1 {
+                font-size: 1.5rem;
+            }
+
+            section {
+                padding: 18px;
+            }
+
+            .container {
+                padding: 20px 14px 40px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>🛡️ Konsep Dasar dan Model Keamanan Siber</h1>
+    <p>Ringkasan materi keamanan siber: CIA Triad, OSI X.800, keamanan wireless/IP, serta keamanan aplikasi dan sistem</p>
+</header>
+
+<div class="container">
+
+    <section>
+        <h2>1. Keamanan Siber dan CIA Triad</h2>
+        <p>
+            <strong>Keamanan siber</strong> adalah praktik melindungi sistem, jaringan, dan data dari serangan digital.
+            Fondasi utamanya sering dijelaskan melalui <span class="highlight">CIA Triad</span>, yaitu model yang menjadi
+            patokan untuk mengevaluasi bagaimana sebuah organisasi menangani data saat disimpan, dikirim, atau diproses.
+        </p>
+
+        <div class="card-grid">
+            <div class="mini-card">
+                <h4>Confidentiality</h4>
+                <p>Menjamin data hanya dapat diakses oleh pihak berwenang, baik saat tersimpan maupun saat dikirim.</p>
+            </div>
+            <div class="mini-card">
+                <h4>Integrity</h4>
+                <p>Memastikan data tidak dimodifikasi atau dirusak tanpa izin dan tetap dalam keadaan yang dimaksudkan.</p>
+            </div>
+            <div class="mini-card">
+                <h4>Availability</h4>
+                <p>Menjamin data dan sumber daya sistem dapat diakses oleh pengguna berwenang setiap kali dibutuhkan.</p>
+            </div>
+        </div>
+
+        <h3>Penjelasan Tiga Pilar CIA</h3>
+        <ul>
+            <li>
+                <strong>Confidentiality (Kerahasiaan)</strong>: Melindungi data dari pengungkapan yang tidak sah,
+                baik saat data tersimpan (<em>at rest</em>) maupun saat dikirim (<em>in transit</em>).
+            </li>
+            <li>
+                <strong>Integrity (Integritas)</strong>: Menjamin data tetap dalam keadaan yang dimaksudkan dan hanya
+                dapat diubah oleh pihak yang berwenang.
+            </li>
+            <li>
+                <strong>Availability (Ketersediaan)</strong>: Melindungi dari serangan yang bertujuan membuat layanan
+                tidak tersedia, seperti <em>Denial of Service</em> (DoS).
+            </li>
+        </ul>
+    </section>
+
+    <section>
+        <h2>2. Arsitektur Keamanan OSI dan Standar X.800</h2>
+        <p>
+            <strong>X.800</strong> adalah rekomendasi dari ITU-T yang mendefinisikan arsitektur keamanan untuk model
+            referensi OSI (<em>Open Systems Interconnection</em>). Standar ini menyediakan kerangka kerja untuk memahami
+            dan menerapkan keamanan komunikasi antar sistem terbuka.
+        </p>
+
+        <h3>Tiga Elemen Utama X.800</h3>
+        <ul>
+            <li>
+                <strong>Security Attacks (Serangan Keamanan)</strong>: Segala tindakan yang membahayakan keamanan informasi.
+                X.800 membaginya menjadi <strong>serangan pasif</strong> (misalnya menyadap lalu lintas data) dan
+                <strong>serangan aktif</strong> (misalnya memodifikasi data atau melakukan <em>Denial of Service</em>).
+            </li>
+            <li>
+                <strong>Security Mechanisms (Mekanisme Keamanan)</strong>: Alat atau proses yang dirancang untuk mendeteksi,
+                mencegah, atau memulihkan diri dari serangan keamanan. Contohnya enkripsi, tanda tangan digital, dan
+                kontrol akses.
+            </li>
+            <li>
+                <strong>Security Services (Layanan Keamanan)</strong>: Layanan yang meningkatkan keamanan sistem dan data,
+                disediakan oleh kombinasi mekanisme keamanan. Layanan ini mencakup autentikasi, kerahasiaan, integritas
+                data, dan <em>non-repudiation</em> (tidak dapat disangkal).
+            </li>
+        </ul>
+    </section>
+
+    <section>
+        <h2>3. Protokol Keamanan untuk Autentikasi dan SSO</h2>
+        <p>
+            Protokol autentikasi memverifikasi identitas pengguna, sementara <strong>SSO</strong>
+            (<em>Single Sign-On</em>) memungkinkan pengguna masuk sekali dan mengakses berbagai aplikasi tanpa perlu
+            memasukkan kata sandi berulang kali.
+        </p>
+
+        <ul>
+            <li>
+                <strong>SAML 2.0 (Security Assertion Markup Language)</strong>: Protokol berbasis XML yang sudah matang dan
+                banyak digunakan di perusahaan. SAML bertukar informasi autentikasi dan otorisasi antara
+                <em>Identity Provider</em> (IdP) dan penyedia layanan (aplikasi).
+            </li>
+            <li>
+                <strong>OpenID Connect (OIDC)</strong>: Protokol modern yang dibangun di atas OAuth 2.0. OIDC menggunakan
+                token JSON (JWT) dan REST API, sehingga lebih sederhana dan ramah bagi pengembang, terutama untuk aplikasi
+                seluler dan <em>single-page application</em> (SPA).
+            </li>
+            <li>
+                <strong>Kerberos</strong>: Protokol autentikasi jaringan yang menggunakan kriptografi kuat. Klien dapat
+                membuktikan identitasnya kepada server (dan sebaliknya) di seluruh jaringan yang tidak aman tanpa perlu
+                mengirimkan kata sandi.
+            </li>
+            <li>
+                <strong>802.1X dan RADIUS</strong>: Standar 802.1X menyediakan kerangka kerja untuk autentikasi terpusat
+                pada jaringan nirkabel dan kabel. Klien berkomunikasi dengan <strong>RADIUS server</strong> sebagai
+                <em>authentication server</em> untuk memverifikasi kredensial pengguna sebelum diberikan akses ke jaringan.
+            </li>
+        </ul>
+    </section>
+
+    <section>
+        <h2>4. Protokol Keamanan untuk Jaringan Wireless dan Layer IP/Transport</h2>
+        <p>
+            Keamanan perlu diterapkan di berbagai lapisan untuk melindungi data saat transit.
+        </p>
+
+        <h3>Keamanan Lapisan Tautan (<em>Link Layer</em>) — Wi-Fi</h3>
+        <ul>
+            <li>
+                <strong>WPA2 (Wi-Fi Protected Access 2)</strong>: Standar keamanan yang menggunakan enkripsi
+                <strong>AES</strong> (<em>Advanced Encryption Standard</em>) yang kuat dan mekanisme
+                <em>4-way handshake</em> untuk manajemen kunci.
+            </li>
+            <li>
+                <strong>WPA3</strong>: Standar terbaru yang meningkatkan keamanan dengan menggunakan
+                <strong>SAE</strong> (<em>Simultaneous Authentication of Equals</em>) untuk mencegah serangan
+                <em>offline dictionary</em> dan mendukung <em>forward secrecy</em>.
+            </li>
+        </ul>
+
+        <h3>Keamanan Lapisan Jaringan (<em>Network Layer</em>) — IPSec</h3>
+        <ul>
+            <li>
+                <strong>IPSec</strong> (<em>Internet Protocol Security</em>) memperluas IP untuk menyediakan kerahasiaan
+                dan integritas. IPSec memiliki dua mode utama:
+                <strong>Transport Mode</strong> (melindungi muatan paket) dan
+                <strong>Tunnel Mode</strong> (melindungi seluruh paket IP asli, sering digunakan untuk VPN).
+            </li>
+        </ul>
+
+        <h3>Keamanan Lapisan Transport (<em>Transport Layer</em>) — TLS/SSL</h3>
+        <ul>
+            <li>
+                <strong>TLS</strong> (<em>Transport Layer Security</em>) adalah protokol kriptografi yang menyediakan
+                saluran komunikasi aman antara klien dan server. TLS melakukan <em>handshake</em> untuk menyepakati versi
+                protokol, mengautentikasi server (dan opsional klien) menggunakan sertifikat X.509, serta menyepakati
+                <em>cipher suite</em> dan kunci sesi.
+            </li>
+        </ul>
+    </section>
+
+    <section>
+        <h2>5. Protokol Keamanan untuk Aplikasi Web/SSH dan Email</h2>
+
+        <h3>Aplikasi Web (HTTPS)</h3>
+        <ul>
+            <li>
+                Keamanan aplikasi web modern sangat bergantung pada <strong>TLS</strong> untuk mengenkripsi lalu lintas
+                HTTP, yang kita kenal sebagai <strong>HTTPS</strong>. Ini melindungi data sensitif seperti kredensial
+                login dan informasi pribadi dari penyadapan.
+            </li>
+        </ul>
+
+        <h3>SSH (Secure Shell)</h3>
+        <ul>
+            <li>
+                Protokol yang digunakan untuk login jarak jauh yang aman dan transfer file. SSH versi 2 menyediakan
+                saluran terenkripsi dan autentikasi yang kuat, menggantikan versi 1 yang memiliki kerentanan keamanan.
+            </li>
+        </ul>
+
+        <h3>Email Security</h3>
+        <ul>
+            <li>
+                <strong>S/MIME (Secure/Multipurpose Internet Mail Extensions)</strong>: Standar untuk enkripsi dan tanda
+                tangan digital email, banyak digunakan di lingkungan perusahaan. S/MIME menggunakan infrastruktur kunci
+                publik (PKI) dan sertifikat digital untuk memverifikasi identitas pengirim.
+            </li>
+            <li>
+                <strong>PGP (Pretty Good Privacy) / OpenPGP</strong>: Standar enkripsi email <em>end-to-end</em> yang
+                populer, terutama di kalangan pengguna individu. PGP menggunakan pasangan kunci publik-swasta untuk
+                enkripsi dan tanda tangan digital.
+            </li>
+        </ul>
+    </section>
+
+    <section>
+        <h2>6. IDS/IPS dan Firewall</h2>
+        <p>
+            Ketiga teknologi ini adalah komponen pertahanan jaringan yang saling melengkapi.
+        </p>
+
+        <ul>
+            <li>
+                <strong>Firewall</strong>: Berfungsi sebagai penghalang antara jaringan internal yang tepercaya dan
+                jaringan eksternal yang tidak tepercaya (seperti internet). Firewall memeriksa lalu lintas berdasarkan
+                aturan yang telah ditentukan (misalnya alamat IP dan nomor port) dan memblokir paket yang tidak memenuhi
+                kriteria.
+            </li>
+            <li>
+                <strong>IDS (Intrusion Detection System)</strong>: Sistem yang memantau lalu lintas jaringan atau aktivitas
+                sistem untuk mendeteksi tanda-tanda gangguan atau pelanggaran kebijakan. IDS <strong>hanya menghasilkan
+                peringatan (alert)</strong> kepada administrator dan <strong>tidak mengambil tindakan pemblokiran secara
+                langsung</strong>.
+            </li>
+            <li>
+                <strong>IPS (Intrusion Prevention System)</strong>: Berevolusi dari IDS. IPS tidak hanya mendeteksi tetapi
+                juga <strong>secara aktif memblokir atau menghentikan</strong> lalu lintas berbahaya yang terdeteksi.
+                IPS ditempatkan secara <em>inline</em> dalam aliran lalu lintas jaringan.
+            </li>
+        </ul>
+    </section>
+
+    <footer>
+        <p>© 2026 — Ringkasan Konsep Dasar Keamanan Siber</p>
+    </footer>
+
+</div>
+
+</body>
+</html>
