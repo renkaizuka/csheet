@@ -1,0 +1,875 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cheatsheet Keamanan Siber A4 — William Stallings (NetSec 5e)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Patrick+Hand&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --ink: #1e293b;
+      --ink-soft: #334155;
+      --blue-pen: #1d4ed8;
+      --red-pen: #b91c1c;
+      --green-pen: #047857;
+      --purple-pen: #6d28d9;
+      --paper: #fffef9;
+      --line: #cbd5e1;
+      --hl-yellow: #fef08a;
+      --hl-blue: #dbeafe;
+      --hl-green: #d1fae5;
+      --hl-pink: #fce7f3;
+      --hl-amber: #fef3c7;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Patrick Hand', 'Segoe Print', 'Comic Sans MS', cursive;
+      font-size: 8.4pt;
+      line-height: 1.17;
+      color: var(--ink);
+      background: #cbd5e1;
+      padding: 12mm 0;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    /* Toolbar khusus layar */
+    .toolbar {
+      position: fixed;
+      top: 14px;
+      right: 18px;
+      z-index: 999;
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      background: #ffffff;
+      border: 2px solid var(--ink);
+      border-radius: 10px 4px 10px 6px;
+      padding: 6px 12px;
+      box-shadow: 3px 3px 0 rgba(30, 41, 59, 0.25);
+    }
+
+    .toolbar button {
+      font-family: 'Caveat', cursive;
+      font-size: 13pt;
+      font-weight: 700;
+      background: var(--hl-yellow);
+      color: var(--ink);
+      border: 1.8px solid var(--ink);
+      border-radius: 6px;
+      padding: 2px 12px;
+      cursor: pointer;
+    }
+
+    .toolbar button:hover {
+      background: #fde047;
+    }
+
+    .toolbar span {
+      font-size: 9.5pt;
+      color: var(--ink-soft);
+    }
+
+    /* Kertas A4 */
+    .sheet {
+      width: 210mm;
+      height: 297mm;
+      margin: 0 auto 10mm auto;
+      padding: 6.5mm 8.5mm;
+      background-color: var(--paper);
+      background-image:
+        radial-gradient(#cbd5e1 0.65px, transparent 0.65px);
+      background-size: 5mm 5mm;
+      box-shadow: 0 6px 24px rgba(15, 23, 42, 0.25);
+      display: flex;
+      flex-direction: column;
+      gap: 3.5pt;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* Header halaman */
+    .page-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      border-bottom: 2px solid var(--ink);
+      padding-bottom: 2pt;
+      margin-bottom: 0.5pt;
+    }
+
+    .page-title {
+      font-family: 'Caveat', 'Segoe Script', cursive;
+      font-size: 15.2pt;
+      font-weight: 700;
+      color: var(--blue-pen);
+      line-height: 1;
+      letter-spacing: 0.2px;
+    }
+
+    .page-subtitle {
+      font-size: 8.1pt;
+      color: var(--ink-soft);
+    }
+
+    .page-badge {
+      font-family: 'Caveat', cursive;
+      font-size: 10.8pt;
+      font-weight: 700;
+      background: var(--hl-yellow);
+      border: 1.5px solid var(--ink);
+      border-radius: 8px 3px 8px 3px;
+      padding: 0.5pt 6pt;
+      white-space: nowrap;
+    }
+
+    /* Grid 2 kolom */
+    .cols {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 5.5pt;
+      flex: 1;
+      align-content: start;
+    }
+
+    .col {
+      display: flex;
+      flex-direction: column;
+      gap: 3.5pt;
+    }
+
+    /* Kartu catatan tulisan tangan */
+    .card {
+      background: rgba(255, 255, 255, 0.92);
+      border: 1.4px solid var(--ink);
+      border-radius: 7px 11px 8px 10px;
+      padding: 3.5pt 5.5pt;
+      box-shadow: 1.5px 1.5px 0 rgba(30, 41, 59, 0.14);
+    }
+
+    .card.blue { border-color: var(--blue-pen); }
+    .card.red { border-color: var(--red-pen); }
+    .card.green { border-color: var(--green-pen); }
+    .card.purple { border-color: var(--purple-pen); }
+
+    .card h2 {
+      font-family: 'Caveat', 'Segoe Script', cursive;
+      font-size: 11.5pt;
+      font-weight: 700;
+      line-height: 1.02;
+      margin-bottom: 2pt;
+      padding-bottom: 1pt;
+      border-bottom: 1.2px dashed #94a3b8;
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+    }
+
+    .card.blue h2 { color: var(--blue-pen); }
+    .card.red h2 { color: var(--red-pen); }
+    .card.green h2 { color: var(--green-pen); }
+    .card.purple h2 { color: var(--purple-pen); }
+
+    .ch-tag {
+      font-family: 'Patrick Hand', cursive;
+      font-size: 7.4pt;
+      font-weight: normal;
+      color: var(--ink-soft);
+      background: #f1f5f9;
+      padding: 0 3.5pt;
+      border-radius: 4px;
+      border: 1px solid #cbd5e1;
+    }
+
+    h3 {
+      font-family: 'Caveat', cursive;
+      font-size: 10.2pt;
+      font-weight: 700;
+      color: var(--ink);
+      margin-top: 2pt;
+      margin-bottom: 0.5pt;
+    }
+
+    ul, ol {
+      padding-left: 10pt;
+      margin-bottom: 1pt;
+    }
+
+    li {
+      margin-bottom: 0.6pt;
+    }
+
+    p {
+      margin-bottom: 1.5pt;
+    }
+
+    /* Penekanan & Highlighter */
+    strong {
+      color: #0f172a;
+      font-weight: 700;
+      text-decoration: underline;
+      text-decoration-color: rgba(148, 163, 184, 0.55);
+      text-underline-offset: 1px;
+    }
+
+    .hl { background: var(--hl-yellow); padding: 0 1.5pt; border-radius: 2px; }
+    .hl-b { background: var(--hl-blue); padding: 0 1.5pt; border-radius: 2px; }
+    .hl-g { background: var(--hl-green); padding: 0 1.5pt; border-radius: 2px; }
+    .hl-p { background: var(--hl-pink); padding: 0 1.5pt; border-radius: 2px; }
+
+    .red-t { color: var(--red-pen); }
+    .blue-t { color: var(--blue-pen); }
+    .green-t { color: var(--green-pen); }
+
+    code {
+      font-family: 'Patrick Hand', cursive;
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      border-radius: 3px;
+      padding: 0 2pt;
+      font-size: 7.9pt;
+    }
+
+    /* Tabel mini tulisan tangan */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 2pt 0;
+      font-size: 7.8pt;
+      line-height: 1.13;
+    }
+
+    th, td {
+      border: 1px solid #64748b;
+      padding: 1.5pt 2.8pt;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      background: #f1f5f9;
+      font-family: 'Caveat', cursive;
+      font-size: 9.3pt;
+      font-weight: 700;
+    }
+
+    /* Kotak Alur / Diagram Mini */
+    .flow {
+      background: #f8fafc;
+      border: 1.1px dashed #64748b;
+      border-radius: 5px;
+      padding: 2pt 4pt;
+      margin: 1.5pt 0;
+      font-size: 8pt;
+      line-height: 1.15;
+    }
+
+    /* Sticky note tips ujian */
+    .sticky {
+      background: #fef9c3;
+      border: 1.4px solid #ca8a04;
+      border-radius: 4px 10px 4px 8px;
+      padding: 3pt 5pt;
+      box-shadow: 2px 2px 0 rgba(202, 138, 4, 0.25);
+    }
+
+    .sticky h2 {
+      font-family: 'Caveat', cursive;
+      font-size: 10.8pt;
+      color: #854d0e;
+      border-bottom: 1.1px dashed #eab308;
+      margin-bottom: 1.5pt;
+    }
+
+    .page-footer {
+      margin-top: auto;
+      padding-top: 1.5pt;
+      border-top: 1px dashed #94a3b8;
+      display: flex;
+      justify-content: space-between;
+      font-size: 7.3pt;
+      color: #64748b;
+    }
+
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 0;
+      }
+      body {
+        background: none;
+        padding: 0;
+        margin: 0;
+      }
+      .toolbar {
+        display: none !important;
+      }
+      .sheet {
+        margin: 0;
+        box-shadow: none;
+        page-break-after: always;
+        break-after: page;
+      }
+      .sheet:last-child {
+        page-break-after: auto;
+        break-after: auto;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="toolbar no-print">
+    <span>Format: <strong>4 Halaman A4</strong> (Aktifkan <em>Background graphics</em> saat print/PDF)</span>
+    <button onclick="window.print()">Cetak / Simpan PDF A4</button>
+  </div>
+
+  <!-- ==================== HALAMAN 1: CPMK 1 ==================== -->
+  <section class="sheet">
+    <header class="page-header">
+      <div>
+        <div class="page-title">Cheatsheet Keamanan Siber — Konsep Dasar &amp; Model (CPMK 1)</div>
+        <div class="page-subtitle">Sumber: William Stallings — <em>Network Security Essentials (5th Ed.)</em> | Bab 1</div>
+      </div>
+      <div class="page-badge">Hal 1 / 4 • Ch. 01</div>
+    </header>
+
+    <div class="cols">
+      <!-- Kolom Kiri -->
+      <div class="col">
+        <div class="card blue">
+          <h2>1. Keamanan Komputer &amp; Siber <span class="ch-tag">Ch. 01</span></h2>
+          <ul>
+            <li><strong>Computer Security (NIST)</strong>: Perlindungan sistem informasi otomatis untuk memelihara <span class="hl">Integrity, Availability, Confidentiality</span> sumber daya (hardware, software, firmware, data, telekomunikasi).</li>
+            <li><strong>Internet Security (Stallings)</strong>: Langkah untuk <strong>deter, prevent, detect, &amp; correct</strong> pelanggaran keamanan pada transmisi informasi di jaringan saling terhubung.</li>
+          </ul>
+          <h3>10 Tantangan Utama Keamanan:</h3>
+          <ul>
+            <li>Tidak sederhana; prosedur sering <em>counter-intuitive</em> &amp; wajib pikirkan serangan tak terduga.</li>
+            <li>Harus tentukan penempatan mekanisme (<strong>fisik</strong> maupun <strong>logis</strong> di layer TCP/IP).</li>
+            <li>Butuh manajemen rahasia/kunci &amp; <strong>monitoring konstan</strong>; sering jadi <em>afterthought</em>.</li>
+            <li><em>Battle of wits</em>: penyerang cukup <strong>1 celah</strong>, perancang harus tutup <strong>semua celah</strong>; sering dianggap menghambat kenyamanan (<em>usability</em>).</li>
+          </ul>
+        </div>
+
+        <div class="card green">
+          <h2>2. CIA Triad &amp; Tingkat Dampak <span class="ch-tag">FIPS 199</span></h2>
+          <table>
+            <thead>
+              <tr><th>Tujuan</th><th>Konsep Inti</th><th>Dampak Pelanggaran</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Confidentiality</strong></td>
+                <td><strong>Data Confidentiality</strong> (tak bocor ke pihak tak sah) &amp; <strong>Privacy</strong> (kendali individu atas data pribadinya).</td>
+                <td><span class="hl-p">Unauthorized disclosure</span></td>
+              </tr>
+              <tr>
+                <td><strong>Integrity</strong></td>
+                <td><strong>Data Integrity</strong> (ubah hanya dgn cara sah) &amp; <strong>System Integrity</strong> (fungsi sistem utuh tanpa manipulasi).</td>
+                <td><span class="hl-p">Unauthorized modification / destruction</span></td>
+              </tr>
+              <tr>
+                <td><strong>Availability</strong></td>
+                <td>Sistem bekerja tepat waktu (<em>promptly</em>) &amp; layanan tak ditolak bagi user sah.</td>
+                <td><span class="hl-p">Disruption of access / use</span></td>
+              </tr>
+            </tbody>
+          </table>
+          <ul>
+            <li><strong>Tambahan Modern</strong>: <span class="hl-b">Authenticity</span> (verifikasi keaslian entitas &amp; sumber tepercaya) dan <span class="hl-b">Accountability</span> (aksi terlacak unik ke pelaku → dukung <em>nonrepudiation</em> &amp; forensik).</li>
+            <li><strong>Level Dampak (FIPS 199)</strong>: <strong>Low</strong> (terbatas), <strong>Moderate</strong> (serius), <strong>High</strong> (berat / katastrofik).</li>
+          </ul>
+        </div>
+
+        <div class="card purple">
+          <h2>3. Dua Model Keamanan Jaringan <span class="ch-tag">Fig. 1.2 &amp; 1.3</span></h2>
+          <p><strong>a) Model for Network Security (Transmisi Pesan):</strong></p>
+          <div class="flow">
+            Principal A &rarr; [Transformasi Keamanan + Kunci Rahasia] &rarr; Saluran Tak Aman &rarr; Principal B
+            <br /><em>(+ Trusted Third Party untuk distribusi kunci / arbitrase sengketa)</em>
+          </div>
+          <ul>
+            <li><strong>4 Tugas Desain</strong>: (1) rancang algoritma, (2) bangkitkan kunci rahasia, (3) metode distribusi kunci, (4) protokol antar principal.</li>
+          </ul>
+          <p><strong>b) Network Access Security Model (Akses Tak Sah):</strong></p>
+          <ul>
+            <li><strong>Ancaman Logika/Program</strong>: <em>Information access threats</em> (curi/ubah data) &amp; <em>Service threats</em> (lumpuhkan layanan).</li>
+            <li><strong>2 Lini Pertahanan</strong>: (1) <strong>Gatekeeper function</strong> (login password, screening malware) &amp; (2) <strong>Internal controls</strong> (monitoring &amp; audit aktivitas).</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Kolom Kanan -->
+      <div class="col">
+        <div class="card red">
+          <h2>4. Arsitektur Keamanan OSI &amp; X.800 <span class="ch-tag">ITU-T X.800</span></h2>
+          <ul>
+            <li><strong>Security Attack</strong>: Tindakan yang mengompromikan keamanan informasi. <em>(RFC 4949: <strong>Threat</strong> = potensi bahaya atas celah; <strong>Attack</strong> = aksi cerdas disengaja untuk melanggar kebijakan).</em></li>
+            <li><strong>Security Mechanism</strong>: Proses/perangkat untuk <strong>detect, prevent, atau recover</strong> dari serangan.</li>
+            <li><strong>Security Service</strong>: Layanan layer protokol untuk mengamankan sistem/transfer data menggunakan satu atau lebih mekanisme keamanan.</li>
+          </ul>
+
+          <h3>a) Klasifikasi Security Attacks (X.800 &amp; RFC 4949):</h3>
+          <table>
+            <thead>
+              <tr><th>Tipe</th><th>Karakteristik &amp; Jenis</th><th>Fokus Penanganan</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Passive Attacks</strong></td>
+                <td>Menguping/memantau tanpa mengubah data; sulit dideteksi:<br>• <em>Release of message contents</em><br>• <em>Traffic analysis</em> (pola, panjang, frekuensi)</td>
+                <td><span class="hl-g">Prevention</span> (enkripsi &amp; <em>traffic padding</em>)</td>
+              </tr>
+              <tr>
+                <td><strong>Active Attacks</strong></td>
+                <td>Mengubah aliran data atau membuat aliran palsu:<br>• <em>Masquerade</em> (penyamaran)<br>• <em>Replay</em> (kirim ulang data sah)<br>• <em>Modification of messages</em><br>• <em>Denial of Service (DoS)</em></td>
+                <td><span class="hl">Detection &amp; Recovery</span> (berefek <em>deterrent</em>)</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <h3>b) 5 Kategori &amp; 14 Layanan (Security Services — Table 1.2):</h3>
+          <ol>
+            <li><strong>Authentication</strong>: <em>Peer Entity Auth</em> (koneksi berjalan) &amp; <em>Data-Origin Auth</em> (pesan tunggal/connectionless).</li>
+            <li><strong>Access Control</strong>: Membatasi akses ke host/aplikasi via jalur komunikasi (butuh autentikasi dulu).</li>
+            <li><strong>Data Confidentiality</strong>: <em>Connection</em>, <em>Connectionless</em>, <em>Selective-Field</em>, &amp; <em>Traffic-Flow Confidentiality</em>.</li>
+            <li><strong>Data Integrity</strong>: <em>Connection w/ Recovery</em>, <em>Connection w/o Recovery</em>, <em>Selective-Field Connection</em>, <em>Connectionless</em>, &amp; <em>Selective-Field Connectionless</em>.</li>
+            <li><strong>Nonrepudiation</strong>: <em>Origin</em> (bukti pengirim mengirim) &amp; <em>Destination</em> (bukti penerima menerima).</li>
+          </ol>
+          <p><em>+ <strong>Availability Service</strong>: Menjaga akses sistem &amp; menangkal DoS.</em></p>
+
+          <h3>c) Security Mechanisms (Table 1.3):</h3>
+          <ul>
+            <li><strong>Specific (terkait layer)</strong>: Encipherment (<em>reversible</em>=enkripsi; <em>irreversible</em>=hash/MAC), Digital Signature, Access Control, Data Integrity, Auth Exchange, Traffic Padding, Routing Control, Notarization.</li>
+            <li><strong>Pervasive (lintas layer)</strong>: Trusted Functionality, Security Label, Event Detection, Security Audit Trail, Security Recovery.</li>
+          </ul>
+        </div>
+
+        <div class="sticky">
+          <h2>Jawab Cepat Soal Ujian #1 &amp; #2</h2>
+          <ul>
+            <li><strong>Soal 1 (Keamanan Siber &amp; CIA)</strong>: Definisikan Computer &amp; Internet Security → jabarkan <strong>C</strong> (Data Conf + Privacy), <strong>I</strong> (Data + System Int), <strong>A</strong> + pelengkap (Authenticity, Accountability) &amp; dampak FIPS 199.</li>
+            <li><strong>Soal 2 (OSI &amp; X.800)</strong>: Sebut 3 pilar (Attack, Service, Mechanism) → bedakan <strong>Passive vs Active</strong> (4 jenis) → sebut <strong>5 kategori (14 layanan)</strong> + Availability → bedakan mekanisme <strong>Specific vs Pervasive</strong>.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <footer class="page-footer">
+      <span>Mata Kuliah: Komputasi Awan &amp; Keamanan Siber (MII226601)</span>
+      <span>Cheatsheet A4 — Halaman 1 dari 4</span>
+    </footer>
+  </section>
+
+  <!-- ==================== HALAMAN 2: CPMK 2A ==================== -->
+  <section class="sheet">
+    <header class="page-header">
+      <div>
+        <div class="page-title">Autentikasi, SSO, NAC, &amp; Keamanan Wireless (CPMK 2)</div>
+        <div class="page-subtitle">William Stallings NetSec 5e — Bab 4 (Key Dist. &amp; User Auth), Bab 5 (NAC), Bab 7 (Wireless)</div>
+      </div>
+      <div class="page-badge">Hal 2 / 4 • Ch. 04, 05, 07</div>
+    </header>
+
+    <div class="cols">
+      <!-- Kolom Kiri -->
+      <div class="col">
+        <div class="card blue">
+          <h2>1. Kerberos — Autentikasi &amp; SSO Simetris <span class="ch-tag">Ch. 04</span></h2>
+          <ul>
+            <li><strong>Konsep</strong>: Layanan autentikasi terpusat (MIT, <strong>v5: RFC 4120</strong>) yang <span class="hl">100% memakai enkripsi simetris</span> (tanpa kunci publik). Menangkal <em>impersonation, spoofing alamat, &amp; replay</em>.</li>
+            <li><strong>Komponen Realm</strong>: <strong>AS</strong> (<em>Authentication Server</em>), <strong>TGS</strong> (<em>Ticket-Granting Server</em>), dan <em>Principal</em> (<code>user/service, instance, realm</code>).</li>
+          </ul>
+          <div class="flow">
+            <strong>Alur 6 Langkah (SSO 1 Sesi Logon, Fig. 4.1):</strong><br />
+            <strong>1–2.</strong> Client &harr; <strong>AS</strong> <em>(1x/sesi)</em>: Minta &amp; terima <strong>TGT</strong> + session key (terenkripsi kunci password).<br />
+            <strong>3–4.</strong> Client &harr; <strong>TGS</strong> <em>(1x/layanan)</em>: Kirim TGT + <em>Authenticator</em> &rarr; terima <strong>Service Ticket</strong>.<br />
+            <strong>5–6.</strong> Client &harr; <strong>App Server</strong>: Kirim Service Ticket + Authenticator &rarr; akses (+ <em>mutual auth</em>).
+          </div>
+          <ul>
+            <li><strong>v5 vs v4</strong>: Mengatasi ketergantungan DES &amp; IP, byte ordering, masa tiket singkat, <em>auth forwarding</em>, <em>interrealm auth</em>, <em>double encryption</em>, &amp; mode PCBC lemah.</li>
+          </ul>
+        </div>
+
+        <div class="card purple">
+          <h2>2. X.509, PKIX, &amp; Federated SSO <span class="ch-tag">Ch. 04</span></h2>
+          <ul>
+            <li><strong>X.509 Certificate</strong>: Mengikat <code>User ID + Public Key</code> ditandatangani <strong>CA</strong> (rekomendasi RSA). Pencabutan sebelum kedaluwarsa memakai <strong>CRL</strong>.</li>
+            <li><strong>X.509 v3</strong>: Tambah ekstensi (<em>Key &amp; policy info</em>, <em>Subject/Issuer alt attributes</em>, <em>Certification path constraints</em>).</li>
+            <li><strong>PKIX Model</strong>: <em>End entity, CA, RA, CRL issuer, Repository</em>; protokol manajemen <strong>CMP (RFC 2510)</strong> &amp; <strong>CMC (RFC 2797)</strong>.</li>
+          </ul>
+          <h3>Identity Management (IdM) &amp; Federated SSO:</h3>
+          <ul>
+            <li><strong>SSO</strong>: Akses semua resource jaringan cukup dgn <span class="hl">1 kali autentikasi</span> (vs <em>RSO</em>). 9 elemen: AuthN, AuthZ, Accounting, Provisioning, Workflow, Delegated admin/RBAC, Password sync, Self-service reset, Federation.</li>
+            <li><strong>Federated Identity (Fig. 4.9)</strong>: <strong>Principal</strong> &harr; <strong>Identity Provider (IdP)</strong> + <em>Attribute Service</em> &rarr; <strong>Service Provider (SP)</strong> lintas domain/perusahaan.</li>
+            <li><strong>4 Standar Kunci</strong>: <strong>XML</strong> (struktur data), <strong>SOAP</strong> (RPC XML/HTTP), <strong>WS-Security</strong> (token keamanan pesan SOAP), <strong>SAML</strong> (tukar klaim autentikasi/atribut sebagai <em>XML assertions</em>).</li>
+          </ul>
+        </div>
+
+        <div class="card green">
+          <h2>3. NAC, EAP, &amp; IEEE 802.1X <span class="ch-tag">Ch. 05</span></h2>
+          <ul>
+            <li><strong>NAC</strong>: Autentikasi akses jaringan + cek <strong>kesehatan/posture perangkat</strong> (patch, AV; gagal &rarr; <em>quarantine</em>). Komponen: <strong>AR (Supplicant)</strong>, <strong>Policy Server</strong>, <strong>NAS</strong>. Enforcement: 802.1X, VLAN, Firewall, DHCP.</li>
+            <li><strong>EAP (RFC 3748)</strong>: Kerangka transport generik antara <em>Peer &harr; Authenticator (pass-through) &harr; RADIUS Server</em>:
+              <strong>EAP-TLS</strong> (cert 2 arah), <strong>EAP-TTLS</strong> (cert server + tunnel untuk legacy), <strong>EAP-GPSK</strong> (PSK simetris), <strong>EAP-IKEv2</strong>.</li>
+            <li><strong>IEEE 802.1X</strong>: Pakai <strong>EAPOL</strong> (<code>Start, EAP, Key, Logoff</code>) dengan <strong>Uncontrolled Port</strong> (khusus autentikasi) &amp; <strong>Controlled Port</strong> (dibuka untuk data setelah auth sukses).</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Kolom Kanan -->
+      <div class="col">
+        <div class="card red">
+          <h2>4. Keamanan Jaringan Wireless (802.11i) <span class="ch-tag">Ch. 07</span></h2>
+          <ul>
+            <li><strong>4 Risiko Lebih Tinggi vs Wired</strong>: (1) <strong>Channel</strong> broadcast rentan <em>eavesdropping/jamming</em>, (2) <strong>Mobility</strong>, (3) <strong>Resources</strong> CPU/memori terbatas, (4) <strong>Accessibility</strong> fisik tak terjaga.</li>
+            <li><strong>8 Ancaman</strong>: <em>Accidental assoc, Malicious assoc (Rogue AP), Ad hoc (IBSS), Nontraditional (Bluetooth), MAC spoofing, MitM, DoS, Network injection</em>.</li>
+            <li><strong>Mitigasi Dasar</strong>: <em>Signal-hiding</em> (off SSID broadcast, kecilkan sinyal, AP di interior) + Enkripsi + <strong>802.1X</strong> + Mobile Device Security (<em>Device, Traffic/VPN, Barrier</em>).</li>
+          </ul>
+
+          <h3>Evolusi &amp; Lingkup Keamanan Wi-Fi:</h3>
+          <ul>
+            <li><strong>WEP</strong> (lemah/cacat kripto) &rarr; <strong>WPA</strong> (transisi Wi-Fi Alliance) &rarr; <strong>IEEE 802.11i / RSN (WPA2)</strong>.</li>
+            <li><em>Lingkup</em>: 802.11i hanya mengamankan segmen <span class="hl-p">STA &harr; AP</span> (bukan end-to-end melintasi Distribution System).</li>
+          </ul>
+
+          <h3>5 Fase Operasi RSN (Fig. 7.7 &amp; 7.8):</h3>
+          <ol>
+            <li><strong>Discovery</strong>: AP siarkan <code>RSN IE</code> (Beacon/Probe) &rarr; Open Auth &rarr; Association (sepakati AKM &amp; Cipher suite).</li>
+            <li><strong>Authentication</strong>: STA &harr; AS via <strong>EAPOL + RADIUS</strong> &rarr; hasilkan <strong>MSK (AAAK)</strong>.</li>
+            <li><strong>Key Generation (4-Way Handshake)</strong>:
+              <ul>
+                <li><em>Pairwise</em>: <code>PSK/MSK</code> &rarr; <strong>PMK</strong> &rarr; <strong>PTK</strong> (via HMAC-SHA-1 + MAC + Nonce): <strong>EAPOL-KCK</strong> (integritas kontrol), <strong>EAPOL-KEK</strong> (enkripsi kunci), <strong>TK</strong> (data).</li>
+                <li><em>Group (multicast)</em>: <strong>GMK</strong> &rarr; <strong>GTK</strong> (diganti tiap ada STA keluar).</li>
+              </ul>
+            </li>
+            <li><strong>Protected Data Transfer</strong>: Pakai TKIP atau CCMP.</li>
+            <li><strong>Connection Termination</strong>: Putus koneksi &amp; reset status.</li>
+          </ol>
+
+          <table>
+            <thead>
+              <tr><th>Protokol</th><th>Target</th><th>Confidentiality</th><th>Integrity &amp; Anti-Replay</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>TKIP</strong></td>
+                <td>Upgrade SW perangkat WEP lama</td>
+                <td><strong>RC4</strong> (kunci dinamis per MPDU)</td>
+                <td><strong>Michael</strong> (64-bit MIC) + <strong>TSC</strong> (sequence counter)</td>
+              </tr>
+              <tr>
+                <td><strong>CCMP</strong> (WPA2)</td>
+                <td>Hardware baru</td>
+                <td><span class="hl-g">AES-CTR</span> (128-bit)</td>
+                <td><span class="hl-g">AES CBC-MAC</span> + <strong>48-bit Packet Number</strong></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="sticky">
+          <h2>Jawab Cepat Soal Ujian #3 &amp; #4a</h2>
+          <ul>
+            <li><strong>Soal 3 (Autentikasi &amp; SSO)</strong>: Bandingkan <strong>Kerberos</strong> (simetris, AS/TGS/TGT, SSO internal) + <strong>X.509/PKIX</strong> + <strong>Federated SSO</strong> (IdP, SP, <strong>SAML</strong>, WS-Security, SOAP, XML) + <strong>NAC/802.1X/EAP</strong>.</li>
+            <li><strong>Soal 4a (Wireless)</strong>: Jelaskan 4 faktor kerentanan wireless, evolusi <strong>WEP &rarr; WPA &rarr; 802.11i/WPA2</strong>, 5 fase RSN (802.1X/EAP + 4-Way Handshake PMK/PTK/GTK), serta beda <strong>TKIP vs CCMP</strong>.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <footer class="page-footer">
+      <span>Mata Kuliah: Komputasi Awan &amp; Keamanan Siber (MII226601)</span>
+      <span>Cheatsheet A4 — Halaman 2 dari 4</span>
+    </footer>
+  </section>
+
+  <!-- ==================== HALAMAN 3: CPMK 2B & 3A ==================== -->
+  <section class="sheet">
+    <header class="page-header">
+      <div>
+        <div class="page-title">Layer IP/Transport, Aplikasi Web/SSH, &amp; Email (CPMK 2 &amp; 3)</div>
+        <div class="page-subtitle">William Stallings NetSec 5e — Bab 9 (IPsec), Bab 6 (SSL/TLS, HTTPS, SSH), Bab 8 (Email)</div>
+      </div>
+      <div class="page-badge">Hal 3 / 4 • Ch. 09, 06, 08</div>
+    </header>
+
+    <div class="cols">
+      <!-- Kolom Kiri -->
+      <div class="col">
+        <div class="card blue">
+          <h2>1. Layer IP: IPsec <span class="ch-tag">Ch. 09 • RFC 4301–4303</span></h2>
+          <div class="flow">
+            <strong>Lokasi TCP/IP (Fig. 6.1):</strong> Network (<strong>IPsec</strong>: transparan ke app) | Transport (<strong>SSL/TLS</strong>: di atas TCP) | App (<strong>S/MIME, PGP, Kerberos</strong>)
+          </div>
+          <ul>
+            <li><strong>Layanan</strong>: Access control, connectionless integrity, data origin auth, anti-replay (32-bit seq, window <strong>W=64</strong>), confidentiality, limited TFC.</li>
+            <li><strong>Protokol</strong>: <strong>AH</strong> (<em>deprecated</em> di IPsecv3) vs <strong>ESP</strong> (enkripsi payload + opsional <strong>ICV</strong>). <em>ICV dihitung <strong>setelah</strong> enkripsi</em> agar paket palsu cepat ditolak sebelum dekripsi (mitigasi <strong>DoS</strong>).</li>
+          </ul>
+          <table>
+            <thead>
+              <tr><th>Mode IPsec</th><th>Cakupan Proteksi</th><th>Penggunaan Khas</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Transport Mode</strong></td>
+                <td>Payload IP (TCP/UDP/ICMP); header IP asli terbuka.</td>
+                <td><em>End-to-end</em> antar dua host.</td>
+              </tr>
+              <tr>
+                <td><strong>Tunnel Mode</strong></td>
+                <td><span class="hl">Seluruh paket IP</span> (inner header) dibungkus <em>outer IP header</em> baru.</td>
+                <td><strong>VPN / Security Gateway</strong> (cegah <em>traffic analysis</em>).</td>
+              </tr>
+            </tbody>
+          </table>
+          <ul>
+            <li><strong>SA, SAD, &amp; SPD</strong>: <strong>SA</strong> (koneksi 1-arah) diidentifikasi oleh <code>SPI (32-bit) + IP Dest + AH/ESP</code>. <strong>SAD</strong> simpan parameter SA; <strong>SPD</strong> cocokkan <em>selectors</em> (IP, proto, port, name) &rarr; aksi <code>DISCARD / BYPASS / PROTECT</code>.</li>
+            <li><strong>IKEv2 (RFC 5996)</strong>: Gantikan ISAKMP/Oakley. 5 fitur: <em>cookies</em> (anti-clogging), negosiasi grup DH, nonce (anti-replay), tukar kunci DH, autentikasi DH (anti-MitM). 4 pesan awal buat <strong>IKE SA</strong> + <strong>IPsec SA</strong> pertama.</li>
+          </ul>
+        </div>
+
+        <div class="card purple">
+          <h2>2. Layer Transport: SSL &amp; TLS <span class="ch-tag">Ch. 06 • RFC 5246</span></h2>
+          <ul>
+            <li><strong>SSL Session vs Connection</strong>: <strong>Session</strong> dibuat Handshake, menyimpan parameter bersama (<em>Session ID, Peer X.509, Cipher spec, 48-byte Master Secret, resumable</em>). <strong>Connection</strong> bersifat sementara dgn kunci/IV/seq per arah.</li>
+            <li><strong>SSL Record Protocol</strong>: Fragmentasi (&le; 2<sup>14</sup> B) &rarr; Kompresi opsional &rarr; <strong>MAC</strong> &rarr; <strong>Enkripsi</strong> (payload+MAC+padding) &rarr; Header (Content Type, Version, Length).</li>
+            <li><strong>3 Protokol Kontrol</strong>:
+              <ol>
+                <li><strong>Handshake (4 Fase)</strong>: (1) <code>client/server_hello</code>, (2) <code>cert, server_key_exchange, cert_request, server_hello_done</code>, (3) <code>cert, client_key_exchange, cert_verify</code>, (4) <code>change_cipher_spec</code> &amp; <code>finished</code>.</li>
+                <li><strong>Change Cipher Spec</strong> (1 byte=1): aktifkan <em>pending state</em> &rarr; <em>current state</em>.</li>
+                <li><strong>Alert</strong> (2 byte): <code>warning(1)</code> atau <code>fatal(2)</code> (langsung putus koneksi).</li>
+              </ol>
+            </li>
+            <li><strong>TLS vs SSLv3</strong>: Versi <code>3.3</code>, MAC pakai <strong>HMAC</strong> (+ field versi), <strong>PRF</strong> untuk ekspansi kunci, tanpa Fortezza, <strong>padding variabel &le; 255 B</strong> (samarkan panjang pesan).</li>
+          </ul>
+        </div>
+
+        <div class="card green">
+          <h2>3. Aplikasi Web (HTTPS) &amp; SSH <span class="ch-tag">Ch. 06</span></h2>
+          <ul>
+            <li><strong>Web Security &amp; HTTPS (RFC 2818, port 443)</strong>: Software web kompleks &amp; web server bisa jadi <em>launching pad</em>. HTTPS mengenkripsi: <span class="hl-g">URL, isi dokumen, form browser, cookies, &amp; HTTP header</span>. Inisiasi: TCP &rarr; <code>ClientHello</code>. Tutup: <code>Connection: close</code> + TLS <code>close_notify</code> (TCP putus mendadak = curiga serangan).</li>
+            <li><strong>SSH2 (RFC 4250–4256)</strong> — pengganti aman TELNET dengan 3 lapisan di atas TCP:
+              <ul>
+                <li><strong>Transport Layer</strong>: Autentikasi server (<code>known_hosts</code> lokal atau CA), enkripsi, integritas (MAC + <em>implicit 32-bit seq</em>), <em>forward secrecy</em>.</li>
+                <li><strong>User Authentication</strong>: <code>publickey</code>, <code>password</code> (dalam tunnel), <code>hostbased</code>.</li>
+                <li><strong>Connection Protocol</strong>: Multiplexing <em>logical channels</em> (<code>session, x11, direct-tcpip, forwarded-tcpip</code>) &amp; <strong>Port Forwarding / SSH Tunneling</strong> (local &amp; remote).</li>
+              </ul>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Kolom Kanan -->
+      <div class="col">
+        <div class="card red">
+          <h2>4. Keamanan Email: PGP, S/MIME, DKIM <span class="ch-tag">Ch. 08</span></h2>
+          <table>
+            <thead>
+              <tr><th>Aspek</th><th>PGP (RFC 3156)</th><th>S/MIME (RFC 3850–52)</th><th>DKIM (RFC 4871)</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Fokus</strong></td>
+                <td>Personal email &amp; file (<em>Web of Trust</em>)</td>
+                <td>Standar korporat (di atas MIME/RFC 5322)</td>
+                <td>Autentikasi <strong>domain pengirim</strong> (anti-spoofing)</td>
+              </tr>
+              <tr>
+                <td><strong>Penanda-tangan</strong></td>
+                <td>User / MUA (<em>detached sig</em> didukung)</td>
+                <td>User / MUA (objek <strong>PKCS #7</strong>)</td>
+                <td><strong>ADMD / Server domain</strong> (transparan ke user)</td>
+              </tr>
+              <tr>
+                <td><strong>Cakupan</strong></td>
+                <td>Konten pesan/file</td>
+                <td>Konten MIME entity (header luar tidak)</td>
+                <td><span class="hl">Body + sebagian header</span> (<code>Dkim-Signature</code>)</td>
+              </tr>
+              <tr>
+                <td><strong>Trust / Kunci</strong></td>
+                <td>Key ring lokal (<em>Web of Trust</em>)</td>
+                <td>Hibrid <strong>X.509 v3 CA</strong> (mis. VeriSign) + lokal</td>
+                <td>Public key di <strong>DNS</strong> domain pengirim</td>
+              </tr>
+              <tr>
+                <td><strong>Algoritma</strong></td>
+                <td>RSA/DSS + SHA-1; <strong>CAST-128/IDEA/3DES</strong> + RSA/ElGamal</td>
+                <td>DSS/RSA + SHA-1; <strong>3DES/RC2-40</strong> + DH(ElGamal)/RSA</td>
+                <td>Default: <strong>RSA + SHA-256</strong> (canonicalization <em>simple/relaxed</em>)</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <h3>a) Urutan Operasi PGP (Fig. 8.2) &amp; Alasannya:</h3>
+          <div class="flow">
+            <strong>Sign</strong> (SHA-1 + Private Key) &rarr; <strong>Compress</strong> (ZIP) &rarr; <strong>Encrypt</strong> (128-bit <em>one-time session key</em> + RSA/ElGamal) &rarr; <strong>Radix-64</strong> (+ CRC)
+          </div>
+          <ul>
+            <li><strong>Kenapa Sign sebelum ZIP?</strong> Implementasi ZIP tidak deterministik (hasil biner bisa beda antar versi) &amp; lebih mudah simpan pesan tak terkompresi utk verifikasi.</li>
+            <li><strong>Kenapa ZIP sebelum Encrypt?</strong> Mengurangi redundansi plaintext (kriptanalisis lebih sulit) &amp; mengompensasi ekspansi <strong>+33%</strong> dari konversi ASCII <strong>Radix-64</strong>.</li>
+          </ul>
+
+          <h3>b) S/MIME &amp; MIME (RFC 2045–2049):</h3>
+          <ul>
+            <li>5 header MIME: <code>MIME-Version</code>, <code>Content-Type</code>, <code>Content-Transfer-Encoding</code> (<code>quoted-printable/base64</code>), <code>Content-ID</code>, <code>Content-Description</code>.</li>
+            <li><strong>4 Fungsi</strong>: <em>EnvelopedData</em> (<code>RecipientInfo</code> + ciphertext), <em>SignedData</em> (<code>SignerInfo</code> + base64), <em>Clear-signed</em> (<code>multipart/signed</code>: klien non-S/MIME tetap bisa baca teks), <em>Signed+Enveloped</em> (nesting).</li>
+            <li><em>Enhanced Services</em>: Signed receipts, Security labels, Secure mailing lists (MLA).</li>
+          </ul>
+
+          <h3>c) Arsitektur Mail (RFC 5598) &amp; DKIM:</h3>
+          <div class="flow">
+            MUA &rarr; MSA &rarr; MTA (SMTP) &rarr; MDA &rarr; MS (POP/IMAP) &rarr; MUA penerima
+          </div>
+          <ul>
+            <li><strong>DKIM</strong> menambal kelemahan S/MIME (tak butuh klien penerima mendukung S/MIME &amp; ikut melindungi header asal dari <em>phishing/spam</em>).</li>
+          </ul>
+        </div>
+
+        <div class="sticky">
+          <h2>Jawab Cepat Soal Ujian #4b &amp; #5</h2>
+          <ul>
+            <li><strong>Soal 4b (IP/Transport)</strong>: Uraikan <strong>IPsec</strong> (ESP vs AH, Transport vs Tunnel mode, SA/SAD/SPD, IKEv2) dan <strong>SSL/TLS</strong> (Session vs Connection, Record Protocol, 4-Phase Handshake, beda TLS vs SSLv3).</li>
+            <li><strong>Soal 5 (Web/SSH &amp; Email)</strong>: Jelaskan <strong>HTTPS</strong> (port 443, 5 hal terenkripsi), <strong>SSH2</strong> (3 layer + Port Forwarding), serta bandingkan <strong>PGP</strong> (urutan Sign-ZIP-Enc-R64), <strong>S/MIME</strong> (PKCS#7 + X.509v3), &amp; <strong>DKIM</strong> (ADMD + DNS).</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <footer class="page-footer">
+      <span>Mata Kuliah: Komputasi Awan &amp; Keamanan Siber (MII226601)</span>
+      <span>Cheatsheet A4 — Halaman 3 dari 4</span>
+    </footer>
+  </section>
+
+  <!-- ==================== HALAMAN 4: CPMK 3B ==================== -->
+  <section class="sheet">
+    <header class="page-header">
+      <div>
+        <div class="page-title">Keamanan Sistem: IDS/IPS, Honeypots, &amp; Firewalls (CPMK 3)</div>
+        <div class="page-subtitle">William Stallings NetSec 5e — Bab 10 (Malware), Bab 11 (Intruders &amp; IDS/IPS), Bab 12 (Firewalls)</div>
+      </div>
+      <div class="page-badge">Hal 4 / 4 • Ch. 10, 11, 12</div>
+    </header>
+
+    <div class="cols">
+      <!-- Kolom Kiri -->
+      <div class="col">
+        <div class="card red">
+          <h2>1. Intruders, Password, &amp; Malware <span class="ch-tag">Ch. 10 &amp; 11</span></h2>
+          <ul>
+            <li><strong>3 Kelas Intruder (Anderson)</strong>:
+              <ol>
+                <li><strong>Masquerader</strong>: Pihak luar mencuri/memakai akun sah.</li>
+                <li><strong>Misfeasor</strong>: <em>Insider</em> sah yang menyalahgunakan hak aksesnya.</li>
+                <li><strong>Clandestine User</strong>: Merebut kontrol supervisor/root untuk menghindari/mematikan pencatatan audit.</li>
+              </ol>
+            </li>
+            <li><strong>Insider Attacks</strong> (tersulit dicegah): <em>least privilege</em>, logging ketat, strong auth, cabut akses &amp; buat <em>mirror image</em> disk saat terminasi.</li>
+            <li><strong>Password Management</strong>: One-way hash + <strong>salt</strong> (<code>crypt(3)</code> usang &rarr; MD5 &rarr; <strong>Bcrypt</strong> berbasis Blowfish + <em>cost</em>); pilih password kuat via <strong>proactive checking</strong> (mis. <strong>Bloom filter</strong>).</li>
+            <li><strong>Malware (Ch. 10)</strong>: <em>Virus</em> (butuh host/macro; encrypted/stealth/polymorphic/metamorphic), <em>Worm</em> (replikasi mandiri via jaringan: random, hit-list, topological, local subnet), <em>Trojan</em>, <em>Botnet</em> (C&amp;C, DDoS/spam), <em>Backdoor &amp; Rootkit</em> (stealthing), <em>DDoS</em>.</li>
+          </ul>
+        </div>
+
+        <div class="card blue">
+          <h2>2. IDS / IPS &amp; Honeypots <span class="ch-tag">Ch. 11</span></h2>
+          <ul>
+            <li><strong>Peran (Lini Pertahanan Kedua)</strong>: <strong>IDS</strong> mendeteksi perilaku menyimpang secara cepat agar penyusup segera diusir, berefek <em>deterrent</em>, dan memberi umpan balik ke pencegahan. <strong>IPS</strong> menambahkan <span class="hl">pemblokiran/pencegahan aktif</span>.</li>
+            <li><strong>Trade-off &amp; Base-Rate Fallacy</strong>: Longgar &rarr; banyak <strong>False Positive</strong> (user sah dituduh); Ketat &rarr; banyak <strong>False Negative</strong> (penyusup lolos). Karena intrusi riil jauh lebih jarang dari trafik normal, tingkat <em>false alarm</em> cenderung tinggi kecuali tes sangat diskriminatif.</li>
+          </ul>
+          <h3>2 Pendekatan Utama Deteksi Intrusi:</h3>
+          <table>
+            <thead>
+              <tr><th>Pendekatan</th><th>Sub-metode &amp; Cara Kerja</th><th>Cocok Untuk</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Statistical Anomaly Detection</strong></td>
+                <td>• <em>Threshold</em>: hitung frekuensi event/waktu.<br>• <em>Profile-based</em>: profil historis user dari <em>audit records</em> (native vs detection-specific) &rarr; cek deviasi. Tak perlu tahu celah dulu.</td>
+                <td><strong>Masquerader</strong></td>
+              </tr>
+              <tr>
+                <td><strong>Rule-Based / Signature Detection</strong></td>
+                <td>• <em>Rule-based anomaly</em>: buat aturan normal otomatis dari histori log.<br>• <em>Penetration identification</em>: pola serangan spesifik OS (mis. <strong>USTAT</strong>: <em>state transition</em> atas 10 aksi umum).</td>
+                <td><strong>Misfeasor</strong> &amp; serangan dikenal</td>
+              </tr>
+            </tbody>
+          </table>
+          <ul>
+            <li><strong>Distributed IDS &amp; Standar</strong>: <strong>Host Agent</strong> (reformat ke <strong>HAR</strong>) + <strong>LAN Monitor Agent</strong> &rarr; <strong>Central Manager</strong> (wajib jaga integritas &amp; kerahasiaan log). Standar IETF: <strong>RFC 4765 (IDMEF — XML)</strong> &amp; <strong>RFC 4767 (IDXP)</strong>. Model (Fig. 11.5): <em>Data Source &rarr; Sensor &rarr; Analyzer &rarr; Manager &rarr; Operator/Response</em>.</li>
+            <li><strong>Honeypots</strong>: Sistem umpan (<em>decoy</em>) tanpa nilai produksi untuk mengalihkan penyerang, merekam aktivitasnya, &amp; memperlama waktu tinggal (posisi: luar firewall, DMZ, atau internal).</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Kolom Kanan -->
+      <div class="col">
+        <div class="card green">
+          <h2>3. Firewalls — Perimeter &amp; Topologi <span class="ch-tag">Ch. 12</span></h2>
+          <ul>
+            <li><strong>Konsep</strong>: <span class="hl-g">Single choke point</span> (<em>defense in depth</em>) antara jaringan internal &amp; Internet. <strong>3 Tujuan Desain</strong>: (1) semua trafik wajib lewat firewall, (2) hanya trafik sesuai kebijakan yang lolos, (3) firewall sendiri kebal penetrasi (<em>hardened</em>).</li>
+            <li><strong>4 Teknik Kontrol</strong>: <em>Service control, Direction control, User control, Behavior control</em>.</li>
+            <li><strong>4 Keterbatasan</strong>: Tak cegah jalur bypass (modem), ancaman internal, wireless lintas sisi firewall, &amp; laptop/USB terinfeksi dari luar.</li>
+          </ul>
+          <table>
+            <thead>
+              <tr><th>Tipe Firewall</th><th>Mekanisme</th><th>Plus (+) / Minus (&minus;)</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>1. Packet Filtering</strong></td>
+                <td>Stateless; cek header IP/TCP/UDP (IP, port, proto, interface). Kebijakan: <em>default discard</em> vs <em>forward</em>.</td>
+                <td>(+) Cepat, transparan.<br>(&minus;) Tak cek payload, rawan salah config, rentan <strong>IP spoofing, Source routing, Tiny fragment</strong>.</td>
+              </tr>
+              <tr>
+                <td><strong>2. Stateful Inspection</strong></td>
+                <td>Cek header + catat <strong>Connection State Table</strong> (port balasan, TCP seq cegah <em>session hijacking</em>).</td>
+                <td>(+) Lebih aman dgn performa tinggi.<br>(&minus;) Inspeksi aplikasi terbatas.</td>
+              </tr>
+              <tr>
+                <td><strong>3. Application Proxy</strong></td>
+                <td>Relay layer aplikasi; <strong>memutus TCP end-to-end</strong> jadi 2 koneksi. Filter perintah spesifik app.</td>
+                <td>(+) Paling aman &amp; audit detail.<br>(&minus;) Overhead tinggi, butuh proxy per app.</td>
+              </tr>
+              <tr>
+                <td><strong>4. Circuit-Level Proxy</strong></td>
+                <td>Memutus TCP jadi 2 koneksi, lalu relay segmen tanpa cek payload (mis. <strong>SOCKS v5 RFC 1928</strong>, port 1080).</td>
+                <td>(+) Overhead lebih rendah, sembunyikan IP internal.<br>(&minus;) Tak inspeksi konten aplikasi.</td>
+              </tr>
+            </tbody>
+          </table>
+          <ul>
+            <li><strong>Bastion Host</strong>: Platform <em>hardened</em> untuk proxy (layanan esensial saja, proxy kecil &amp; terpisah, non-privileged user, binary <em>read-only</em>, logging penuh).</li>
+            <li><strong>Host-Based &amp; Personal Firewall</strong>: Software di server/PC (independen topologi, lapis pertahanan tambahan).</li>
+            <li><strong>Topologi &amp; DMZ (Slide 22)</strong>: <em>Host-resident</em>, <em>Screening router</em> (SOHO), <em>Single bastion inline/T</em>, <em>Double bastion inline</em> (<strong>DMZ diapit</strong> external &amp; internal firewall untuk Web/Mail/DNS — proteksi 2 arah), <em>Double bastion T</em>, <em>Distributed firewall</em>. <strong>VPN/IPsec</strong> sebaiknya di firewall (bukan di belakangnya agar trafik masih bisa difilter).</li>
+          </ul>
+        </div>
+
+        <div class="sticky">
+          <h2>Jawab Cepat Soal Ujian #6 (IDS/IPS &amp; Firewall)</h2>
+          <ul>
+            <li><strong>IDS/IPS</strong>: Lini pertahanan kedua (deteksi vs blokir aktif); 3 kelas intruder; <strong>Statistical Anomaly</strong> vs <strong>Rule-Based/Signature (USTAT)</strong>; <em>False Positive/Negative</em> &amp; <strong>Base-Rate Fallacy</strong>; Distributed IDS (IDMEF/IDXP) &amp; <strong>Honeypots</strong>.</li>
+            <li><strong>Firewall</strong>: 3 tujuan &amp; 4 keterbatasan; bandingkan <strong>4 tipe</strong> (Packet Filter + 3 serangan, Stateful, App Proxy, Circuit/SOCKS); jelaskan <strong>Bastion Host</strong>, <strong>DMZ</strong> (Single/Double Bastion), &amp; <strong>Host-Based/Distributed</strong>.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <footer class="page-footer">
+      <span>Mata Kuliah: Komputasi Awan &amp; Keamanan Siber (MII226601)</span>
+      <span>Cheatsheet A4 — Halaman 4 dari 4</span>
+    </footer>
+  </section>
+
+</body>
+</html>
