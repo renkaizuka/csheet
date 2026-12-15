@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>Cheatsheet Data Mining — Frequent Itemset, Association Rule, Sequential Pattern</title>
+<style>
+  @page {
+    size: A4;
+    margin: 7mm;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    font-size: 7.4pt;
+    line-height: 1.32;
+    color: #1a1a1a;
+    background: #e9edf2;
+  }
+  .page {
+    width: 210mm;
+    min-height: 297mm;
+    margin: 6mm auto;
+    padding: 7mm;
+    background: #fff;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.12);
+    page-break-after: always;
+  }
+  .page:last-child { page-break-after: auto; }
+  @media print {
+    body { background: #fff; }
+    .page {
+      margin: 0;
+      padding: 0;
+      box-shadow: none;
+      width: auto;
+      min-height: auto;
+      page-break-after: always;
+    }
+    .page:last-child { page-break-after: auto; }
+  }
+
+  h1 {
+    font-size: 13pt;
+    color: #1f4e79;
+    text-align: center;
+    margin: 0 0 1mm 0;
+    letter-spacing: 0.3px;
+  }
+  .sub {
+    text-align: center;
+    font-size: 7pt;
+    color: #666;
+    margin-bottom: 2mm;
+  }
+
+  h2 {
+    font-size: 9pt;
+    color: #fff;
+    background: #1f4e79;
+    padding: 1mm 2.5mm;
+    margin: 2mm 0 1.2mm 0;
+    border-radius: 1mm;
+    letter-spacing: 0.3px;
+  }
+  h3 {
+    font-size: 8pt;
+    color: #1f4e79;
+    margin: 1.4mm 0 0.6mm 0;
+    border-bottom: 0.5pt solid #c9d6e3;
+    padding-bottom: 0.3mm;
+  }
+  h4 {
+    font-size: 7.4pt;
+    color: #2e86c1;
+    margin: 1mm 0 0.4mm 0;
+  }
+
+  .cols {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 3mm;
+  }
+  .col-3 {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 2.5mm;
+  }
+
+  .box {
+    border: 0.4pt solid #c9d6e3;
+    border-radius: 1mm;
+    padding: 1.2mm 2mm;
+    background: #fafcfe;
+    margin-bottom: 1.2mm;
+  }
+  .box-green { background: #eefaf1; border-color: #b6e0c4; }
+  .box-yellow { background: #fffbea; border-color: #f0e0a0; }
+  .box-blue { background: #eef5fc; border-color: #b6d0e8; }
+  .box-red { background: #fdeeec; border-color: #e8b8b0; }
+
+  .formula {
+    background: #1e2a38;
+    color: #e6edf3;
+    padding: 1mm 2mm;
+    border-radius: 0.8mm;
+    font-family: "Consolas", "Courier New", monospace;
+    font-size: 7pt;
+    margin: 0.6mm 0;
+    line-height: 1.35;
+    overflow-x: auto;
+  }
+  code {
+    background: #eef3f8;
+    padding: 0 1px;
+    border-radius: 0.5mm;
+    font-family: "Consolas", monospace;
+    font-size: 6.9pt;
+    color: #1f4e79;
+  }
+  .step {
+    background: #f0f6fb;
+    border-left: 1.5pt solid #2e86c1;
+    padding: 0.6mm 1.6mm;
+    margin: 0.6mm 0;
+    border-radius: 0.4mm;
+  }
+  .step strong { color: #1f4e79; }
+
+  table {
+    border-collapse: collapse;
+    width: 100%;
+    font-size: 6.8pt;
+    margin: 0.6mm 0;
+  }
+  th, td {
+    border: 0.4pt solid #c9d6e3;
+    padding: 0.5mm 1mm;
+    text-align: left;
+    vertical-align: top;
+  }
+  th {
+    background: #1f4e79;
+    color: #fff;
+    font-weight: 600;
+    font-size: 6.8pt;
+  }
+  tr:nth-child(even) td { background: #f4f8fc; }
+  .cmp th { background: #34495e; }
+
+  .ok { color: #1e8449; font-weight: bold; }
+  .no { color: #c0392b; font-weight: bold; }
+  .warn { color: #d35400; font-weight: bold; }
+
+  ul, ol { margin: 0.4mm 0 0.4mm 3.5mm; padding: 0; }
+  li { margin: 0.2mm 0; }
+
+  .badge {
+    display: inline-block;
+    padding: 0 1.2mm;
+    border-radius: 1.5mm;
+    font-size: 6.4pt;
+    font-weight: 700;
+    color: #fff;
+    margin-right: 0.8mm;
+    vertical-align: middle;
+  }
+  .b-apriori { background: #2e86c1; }
+  .b-fp { background: #8e44ad; }
+  .b-gsp { background: #16a085; }
+  .b-spade { background: #d35400; }
+  .b-prefix { background: #c0392b; }
+
+  .kv { display: flex; gap: 1mm; font-size: 6.9pt; }
+  .kv b { color: #1f4e79; min-width: 15mm; }
+
+  .mini { font-size: 6.4pt; color: #555; }
+  .hl { background: #fff3a8; padding: 0 0.8mm; border-radius: 0.4mm; }
+</style>
+</head>
+<body>
+
+<!-- ============================ PAGE 1 ============================ -->
+<div class="page">
+  <h1>CHEATSHEET DATA MINING</h1>
+  <div class="sub">Frequent Itemset Mining · Association Rule Mining · Sequential Pattern Mining</div>
+
+  <!-- ============ SECTION 1 ============ -->
+  <h2>1. FREQUENT ITEMSET MINING</h2>
+
+  <div class="cols">
+    <!-- LEFT -->
+    <div>
+      <h3>Konsep Dasar</h3>
+      <div class="box">
+        <div class="formula">Support(X) = count(X) / |D|
+minsup_count = ceil(minsup × |D|)
+X frequent ⟺ support(X) ≥ minsup</div>
+        <p><b>Itemset</b> = himpunan item. <b>k-itemset</b> = itemset berukuran k.<br>
+        <b>F<sub>k</sub></b> = frequent k-itemset. <b>C<sub>k</sub></b> = candidate k-itemset.</p>
+        <p><b>Apriori Property (anti-monotone):</b> jika itemset tidak frequent, semua superset-nya juga tidak frequent. → dasar <i>pruning</i>.</p>
+      </div>
+
+      <h3><span class="badge b-apriori">APRIORI</span> Langkah Detail</h3>
+      <div class="box">
+        <div class="step"><strong>1. Scan DB → C1</strong><br>Hitung count tiap item. Buang yang &lt; minsup → <b>F1</b>.</div>
+        <div class="step"><strong>2. Self-join F<sub>k-1</sub> → C<sub>k</sub></strong><br>Join dua (k-1)-itemset yang berbagi <i>prefix</i> (k-2) item sama:<br>
+        <code>{a,b,c} ⋈ {a,b,d} → {a,b,c,d}</code></div>
+        <div class="step"><strong>3. Pruning C<sub>k</sub></strong><br>Buang candidate jika ada subset (k-1)-nya ∉ F<sub>k-1</sub>.<br>
+        <i>Contoh:</i> <code>bcf</code> dipruning jika <code>cf</code> ∉ F2.</div>
+        <div class="step"><strong>4. Hitung support</strong> setiap candidate → simpan yang ≥ minsup → <b>F<sub>k</sub></b>.</div>
+        <div class="step"><strong>5. Ulangi</strong> sampai F<sub>k</sub> = ∅.</div>
+        <p class="mini"><b>Kompleksitas:</b> scan DB = (k<sub>max</sub>+1) kali. Kandidat bisa eksponensial.</p>
+      </div>
+
+      <h3>Contoh Mini Apriori</h3>
+      <table>
+        <tr><th>Trx</th><th>Items</th></tr>
+        <tr><td>1</td><td>a,b,d,f</td></tr>
+        <tr><td>2</td><td>a,b</td></tr>
+        <tr><td>3</td><td>a,b,c,f</td></tr>
+        <tr><td>4</td><td>b,c,d,f</td></tr>
+        <tr><td>5</td><td>a,b,c,d,e</td></tr>
+        <tr><td>6</td><td>c,d,e</td></tr>
+      </table>
+      <p class="mini">|D|=6, minsup 40% → min count = ceil(2,4) = <b>3</b>.</p>
+      <table>
+        <tr><th>Item</th><th>Cnt</th><th>F1?</th></tr>
+        <tr><td>a</td><td>4</td><td class="ok">✓</td></tr>
+        <tr><td>b</td><td>5</td><td class="ok">✓</td></tr>
+        <tr><td>c</td><td>4</td><td class="ok">✓</td></tr>
+        <tr><td>d</td><td>4</td><td class="ok">✓</td></tr>
+        <tr><td>e</td><td>2</td><td class="no">✗</td></tr>
+        <tr><td>f</td><td>3</td><td class="ok">✓</td></tr>
+      </table>
+      <p class="mini"><b>F1</b> = {a,b,c,d,f}</p>
+      <table>
+        <tr><th>C2</th><th>Cnt</th><th>F2?</th></tr>
+        <tr><td>ab</td><td>4</td><td class="ok">✓</td></tr>
+        <tr><td>ac</td><td>2</td><td class="no">✗</td></tr>
+        <tr><td>ad</td><td>2</td><td class="no">✗</td></tr>
+        <tr><td>af</td><td>2</td><td class="no">✗</td></tr>
+        <tr><td>bc</td><td>3</td><td class="ok">✓</td></tr>
+        <tr><td>bd</td><td>3</td><td class="ok">✓</td></tr>
+        <tr><td>bf</td><td>3</td><td class="ok">✓</td></tr>
+        <tr><td>cd</td><td>3</td><td class="ok">✓</td></tr>
+        <tr><td>cf</td><td>2</td><td class="no">✗</td></tr>
+        <tr><td>df</td><td>2</td><td class="no">✗</td></tr>
+      </table>
+      <p class="mini"><b>F2</b> = {ab, bc, bd, bf, cd}</p>
+      <p class="mini"><b>C3</b> (self-join prefix b): {bcd, bcf, bdf}</p>
+      <p class="mini">Pruning: <code>bcf</code> ✗ (cf ∉ F2), <code>bdf</code> ✗ (df ∉ F2). Tersisa <code>bcd</code> → cnt 2 &lt; 3 → <b>F3 = ∅</b>.</p>
+    </div>
+
+    <!-- RIGHT -->
+    <div>
+      <h3><span class="badge b-fp">FP-GROWTH</span> Langkah Detail</h3>
+      <div class="box">
+        <div class="step"><strong>1. Scan #1:</strong> hitung frekuensi semua item.</div>
+        <div class="step"><strong>2. Filter & urutkan:</strong> buang item &lt; minsup, urutkan menurun frekuensi → <i>header table</i>.</div>
+        <div class="step"><strong>3. Scan #2:</strong> untuk tiap transaksi, urutkan item sesuai header, insert ke FP-tree (root = null, node = item:count).</div>
+        <div class="step"><strong>4. Mining per item</strong> (dari frekuensi terkecil):<br>
+          a. Bentuk <b>conditional pattern base</b> = kumpulan prefix-path menuju node item.<br>
+          b. Hitung frekuensi item di CPB → bentuk <b>conditional FP-tree</b>.<br>
+          c. Rekursif tambang pola.
+        </div>
+        <p class="mini"><b>Keunggulan:</b> hanya 2× scan DB, tanpa candidate generation. <b>Kelemahan:</b> tree bisa besar jika minsup kecil.</p>
+      </div>
+
+      <h3>Contoh FP-Tree (data sama)</h3>
+      <div class="box">
+        <p class="mini">Urutan header: b:5, a:4, c:4, d:4, f:3 (e dibuang).</p>
+        <div class="formula">Root
+├─ b:5
+│  ├─ a:4
+│  │  ├─ d:1 → f:1
+│  │  └─ c:2
+│  │     ├─ f:1
+│  │     └─ d:1
+│  └─ c:1 → d:1 → f:1
+└─ c:1 → d:1</div>
+        <h4>Conditional Pattern Base untuk c</h4>
+        <table>
+          <tr><th>Prefix path</th><th>Count</th></tr>
+          <tr><td>b, a</td><td>2</td></tr>
+          <tr><td>b</td><td>1</td></tr>
+          <tr><td>(kosong)</td><td>1</td></tr>
+        </table>
+        <p class="mini">Frekuensi item di CPB: <b>b = 3</b> (frequent), a = 2 (tidak).</p>
+        <div class="formula">Conditional FP-tree(c):
+Root
+└─ b:3</div>
+        <p class="mini">Pola frequent melibatkan c: <code>c</code> (cnt 4), <code>bc</code> (cnt 3). <code>ac</code> tidak frequent.</p>
+      </div>
+
+      <h3>Perbandingan Apriori vs FP-Growth</h3>
+      <table class="cmp">
+        <tr><th>Aspek</th><th>Apriori</th><th>FP-Growth</th></tr>
+        <tr><td>Paradigma</td><td>Generate &amp; test</td><td>Divide &amp; conquer</td></tr>
+        <tr><td>Struktur</td><td>Array transaksi (horizontal)</td><td>FP-tree (terkompresi)</td></tr>
+        <tr><td>Scan DB</td><td>k+1 kali</td><td>2 kali</td></tr>
+        <tr><td>Candidate gen.</td><td>Ya (self-join + prune)</td><td>Tidak</td></tr>
+        <tr><td>Traversal</td><td>Breadth-first</td><td>Depth-first (rekursif)</td></tr>
+        <tr><td>Memori</td><td>Besar jika kandidat banyak</td><td>Hemat (tree terkompresi)</td></tr>
+        <tr><td>Cocok untuk</td><td>DB kecil–sedang, pola pendek</td><td>DB besar, banyak pola</td></tr>
+        <tr><td>Hasil</td><td colspan="2" class="ok" style="text-align:center">Frequent itemset IDENTIK</td></tr>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ============================ PAGE 2 ============================ -->
+<div class="page">
+  <!-- ============ SECTION 2 ============ -->
+  <h2>2. ASSOCIATION RULE MINING</h2>
+
+  <div class="cols">
+    <!-- LEFT -->
+    <div>
+      <h3>Definisi & Formula</h3>
+      <div class="box">
+        <div class="formula">Rule: X → Y,  X ∩ Y = ∅
+
+Support(X → Y)   = support(X ∪ Y)
+                 = count(X∪Y) / |D|
+
+Confidence(X → Y)= support(X∪Y) / support(X)
+                 = P(Y | X)
+
+Lift(X → Y)      = confidence(X→Y) / support(Y)
+                 = support(X∪Y) / (support(X)·support(Y))
+
+Lift = 1 → independen
+Lift > 1 → positif (Y cenderung ikut X)
+Lift < 1 → negatif</div>
+        <p class="mini"><b>Rule kuat</b> ⟺ support ≥ minsup <b>DAN</b> confidence ≥ minconf.</p>
+      </div>
+
+      <h3>Langkah Generate Rule</h3>
+      <div class="box">
+        <div class="step"><strong>1.</strong> Ambil setiap frequent itemset F dari F<sub>k</sub> (k ≥ 2).</div>
+        <div class="step"><strong>2.</strong> Untuk setiap properti non-kosong A ⊂ F, bentuk rule <code>A → (F \ A)</code>.</div>
+        <div class="step"><strong>3.</strong> Hitung confidence. Simpan jika ≥ minconf.</div>
+        <div class="step"><strong>4.</strong> <i>Optimasi (Apriori rule):</i> jika <code>A → B</code> gagal confidence, maka <code>A' → B'</code> dengan A' ⊃ A juga gagal → prune.</div>
+      </div>
+
+      <h3>Contoh Perhitungan Rule</h3>
+      <div class="box">
+        <p class="mini">Dari F2 = {ab, bc, bd, bf, cd}. Ambil itemset <code>bc</code> (cnt 3), <code>b</code> (cnt 5), <code>c</code> (cnt 4), |D| = 6, minconf = 60%.</p>
+        <table>
+          <tr><th>Rule</th><th>Supp</th><th>Conf</th><th>Lift</th><th>Lolos?</th></tr>
+          <tr>
+            <td>b → c</td>
+            <td>3/6 = 50%</td>
+            <td>3/5 = 60%</td>
+            <td>0,60/0,667 = 0,90</td>
+            <td class="ok">✓</td>
+          </tr>
+          <tr>
+            <td>c → b</td>
+            <td>3/6 = 50%</td>
+            <td>3/4 = 75%</td>
+            <td>0,75/0,833 = 0,90</td>
+            <td class="ok">✓</td>
+          </tr>
+        </table>
+        <p class="mini">Kedua rule lolos minsup 40% &amp; minconf 60%. Lift &lt; 1 → korelasi negatif ringan (b dan c cenderung tidak selalu bersama).</p>
+
+        <h4>Itemset <code>bd</code> (cnt 3)</h4>
+        <table>
+          <tr><th>Rule</th><th>Supp</th><th>Conf</th><th>Lift</th></tr>
+          <tr><td>b → d</td><td>50%</td><td>3/5=60%</td><td>0,60/0,667=0,90</td></tr>
+          <tr><td>d → b</td><td>50%</td><td>3/4=75%</td><td>0,75/0,833=0,90</td></tr>
+        </table>
+      </div>
+
+      <h3>Interpretasi Lift</h3>
+      <div class="box">
+        <table>
+          <tr><th>Lift</th><th>Arti</th><th>Contoh</th></tr>
+          <tr><td>&gt; 1</td><td>Positif: kehadiran X menaikkan peluang Y</td><td>Roti → Selai (lift 1,8)</td></tr>
+          <tr><td>= 1</td><td>Independen</td><td>—</td></tr>
+          <tr><td>&lt; 1</td><td>Negatif: X menurunkan peluang Y</td><td>Kopi → Teh (lift 0,6)</td></tr>
+        </table>
+        <p class="mini"><b>Ukuran lain:</b> <i>All-confidence</i> = min P(Y|X); <i>Conviction</i> = (1−sup Y)/(1−conf); <i>Leverage</i> = sup(X∪Y)−sup(X)·sup(Y).</p>
+      </div>
+    </div>
+
+    <!-- RIGHT -->
+    <div>
+      <h3>Alur Keseluruhan</h3>
+      <div class="box box-blue">
+        <div class="formula">Database
+   │
+   ▼
+[Frequent Itemset Mining]  ← Apriori / FP-Growth
+   │
+   ▼
+Frequent Itemset (F1, F2, ...)
+   │
+   ▼
+[Rule Generation]
+   A ⊂ F,  A → F\A
+   cek conf ≥ minconf
+   │
+   ▼
+Association Rules (strong)</div>
+      </div>
+
+      <h3>Contoh Lengkap (minconf 60%)</h3>
+      <div class="box">
+        <p class="mini">F2 = {ab, bc, bd, bf, cd}, counts:</p>
+        <table>
+          <tr><th>X→Y</th><th>sup(X∪Y)</th><th>sup(X)</th><th>Conf</th><th>Lift</th></tr>
+          <tr><td>a→b</td><td>4/6</td><td>4/6</td><td>100%</td><td>1,20</td></tr>
+          <tr><td>b→a</td><td>4/6</td><td>5/6</td><td>80%</td><td>1,20</td></tr>
+          <tr><td>b→c</td><td>3/6</td><td>5/6</td><td>60%</td><td>0,90</td></tr>
+          <tr><td>c→b</td><td>3/6</td><td>4/6</td><td>75%</td><td>0,90</td></tr>
+          <tr><td>b→d</td><td>3/6</td><td>5/6</td><td>60%</td><td>0,90</td></tr>
+          <tr><td>d→b</td><td>3/6</td><td>4/6</td><td>75%</td><td>0,90</td></tr>
+          <tr><td>b→f</td><td>3/6</td><td>5/6</td><td>60%</td><td>1,20</td></tr>
+          <tr><td>f→b</td><td>3/6</td><td>3/6</td><td>100%</td><td>1,20</td></tr>
+          <tr><td>c→d</td><td>3/6</td><td>4/6</td><td>75%</td><td>1,12</td></tr>
+          <tr><td>d→c</td><td>3/6</td><td>4/6</td><td>75%</td><td>1,12</td></tr>
+        </table>
+        <p class="mini"><b>Rule kuat:</b> semua di atas (conf ≥ 60%). Perhatikan <code>a→b</code> dan <code>f→b</code> confidence 100% → hubungan deterministik di data.</p>
+      </div>
+
+      <h3>Metrik Tambahan</h3>
+      <div class="box">
+        <div class="formula">Leverage(X→Y)  = sup(X∪Y) − sup(X)·sup(Y)
+Conviction(X→Y)= (1 − sup(Y)) / (1 − conf(X→Y))
+Cosine(X→Y)    = sup(X∪Y) / √(sup(X)·sup(Y))</div>
+        <p class="mini"><b>Leverage</b>: seperti lift tapi aditif (0 = independen).<br>
+        <b>Conviction</b>: seberapa "kuat" implikasi; ∞ jika conf = 1.<br>
+        <b>Cosine</b>: ukuran kemiripan, tidak terpengaruh arah rule.</p>
+      </div>
+
+      <h3>Catatan Penting</h3>
+      <div class="box box-yellow">
+        <ul>
+          <li><b>Confidence tidak simetris</b>: conf(a→b) ≠ conf(b→a).</li>
+          <li><b>Lift simetris</b>: lift(X→Y) = lift(Y→X).</li>
+          <li>Rule dengan <b>support tinggi tapi lift ≈ 1</b> bisa menyesatkan (kebetulan).</li>
+          <li>Gunakan <b>minconf tinggi</b> untuk menghindari rule trivial (<code>X→∅</code>).</li>
+          <li>Aturan gabungan: jika <code>A→B</code> dan <code>B→C</code> kuat, belum tentu <code>A→C</code> kuat.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <h2>3. SEQUENTIAL PATTERN MINING</h2>
+
+  <div class="cols">
+    <!-- LEFT -->
+    <div>
+      <h3>Definisi</h3>
+      <div class="box">
+        <p><b>Sequence</b> = &lt;e<sub>1</sub>, e<sub>2</sub>, …, e<sub>n</sub>&gt;, tiap e<sub>i</sub> = itemset (transaksi pada satu waktu).</p>
+        <p><b>Subsequence:</b> &lt;a<sub>1</sub>…a<sub>m</sub>&gt; ⊆ &lt;b<sub>1</sub>…b<sub>n</sub>&gt; jika ∃ i<sub>1</sub>&lt;…&lt;i<sub>m</sub> dengan a<sub>j</sub> ⊆ b<sub>i<sub>j</sub></sub>.</p>
+        <p><b>Support sequence S</b> = jumlah <i>pelanggan (CID)</i> yang memuat S / total CID.</p>
+        <div class="formula">min_count = ceil(minsup × |CID|)
+S frequent ⟺ count(S) ≥ min_count</div>
+        <p class="mini"><b>Notasi:</b> <code>(d)(bf)(a)</code> = transaksi 1 memuat d, transaksi 2 memuat b&amp;f bersama, transaksi 3 memuat a. Tanda <code>( )</code> = satu transaksi; urutan antar kurung = urutan waktu.</p>
+      </div>
+
+      <h3>Data Contoh</h3>
+      <div class="box">
+        <table>
+          <tr><th>CID</th><th>TID</th><th>Items</th></tr>
+          <tr><td>1</td><td>10</td><td>c,d</td></tr>
+          <tr><td>1</td><td>15</td><td>a,b,c</td></tr>
+          <tr><td>1</td><td>20</td><td>a,b,f</td></tr>
+          <tr><td>1</td><td>25</td><td>a,c,d,f</td></tr>
+          <tr><td>2</td><td>15</td><td>a,b,f</td></tr>
+          <tr><td>2</td><td>20</td><td>e</td></tr>
+          <tr><td>3</td><td>10</td><td>a,b,f</td></tr>
+          <tr><td>4</td><td>10</td><td>d,g,h</td></tr>
+          <tr><td>4</td><td>20</td><td>b,f</td></tr>
+          <tr><td>4</td><td>25</td><td>a,g,h</td></tr>
+        </table>
+        <p class="mini">|CID| = 4, minsup 40% → min count = ceil(1,6) = <b>2</b>.</p>
+        <div class="formula">Seq CID1: &lt;(c,d),(a,b,c),(a,b,f),(a,c,d,f)&gt;
+Seq CID2: &lt;(a,b,f),(e)&gt;
+Seq CID3: &lt;(a,b,f)&gt;
+Seq CID4: &lt;(d,g,h),(b,f),(a,g,h)&gt;</div>
+      </div>
+
+      <h3><span class="badge b-gsp">GSP</span> Langkah Detail</h3>
+      <div class="box">
+        <div class="step"><strong>1. Scan DB → F1</strong> (frequent 1-sequence).</div>
+        <div class="step"><strong>2. Candidate generation C<sub>k</sub> dari F<sub>k-1</sub></strong> dengan self-join:<br>
+          Dua sequence join jika <i>prefix (k-2)-nya sama</i>. Contoh:<br>
+          <code>(d)(b)(a)</code> ⋈ <code>(d)(bf)</code> → <code>(d)(bf)(a)</code></div>
+        <div class="step"><strong>3. Pruning</strong>: buang candidate jika ada subsequence (k-1) yang ∉ F<sub>k-1</sub>.<br>
+          <i>Contoh:</i> <code>(d)(bf)(a)</code> cek 4 subsequence: <code>(bf)(a)</code>, <code>(d)(f)(a)</code>, <code>(d)(b)(a)</code>, <code>(d)(bf)</code> — semua harus ∈ F3.</div>
+        <div class="step"><strong>4. Scan DB</strong> untuk hitung support tiap candidate → simpan yang ≥ min → <b>F<sub>k</sub></b>.</div>
+        <div class="step"><strong>5. Ulangi</strong> hingga F<sub>k</sub> = ∅.</div>
+      </div>
+    </div>
+
+    <!-- RIGHT -->
+    <div>
+      <h3><span class="badge b-spade">SPADE</span> Langkah Detail</h3>
+      <div class="box">
+        <p><b>Ide:</b> representasi <i>vertikal</i> — setiap item/sequence punya <b>id-list</b> berisi pasangan (CID, TID).</p>
+        <div class="step"><strong>1. Bangun id-list per item:</strong> kumpulkan semua (CID,TID) di mana item muncul.</div>
+        <div class="step"><strong>2. Join temporal:</strong> untuk sequence <code>(X)(Y)</code>, join id-list X dan Y dengan syarat:
+          <br>• CID sama, dan<br>• TID(X) &lt; TID(Y) (X muncul lebih dulu).</div>
+        <div class="step"><strong>3. Support</strong> = jumlah CID unik di id-list hasil join.</div>
+        <div class="step"><strong>4. Rekursif</strong> tambang sequence lebih panjang dengan join yang sama.</div>
+
+        <h4>Contoh Id-list</h4>
+        <table>
+          <tr><th>Item</th><th>Id-list (CID,TID)</th></tr>
+          <tr><td>b</td><td>(1,15),(1,20),(2,15),(3,10),(4,20)</td></tr>
+          <tr><td>d</td><td>(1,10),(1,25),(4,10)</td></tr>
+        </table>
+
+        <h4>Join &lt;(d)(b)&gt;</h4>
+        <p class="mini">Syarat: CID sama &amp; TID(d) &lt; TID(b).</p>
+        <table>
+          <tr><th>CID</th><th>TID d</th><th>TID b</th><th>Hasil</th></tr>
+          <tr><td>1</td><td>10</td><td>15</td><td>(1,15)</td></tr>
+          <tr><td>1</td><td>10</td><td>20</td><td>(1,20)</td></tr>
+          <tr><td>4</td><td>10</td><td>20</td><td>(4,20)</td></tr>
+        </table>
+        <p class="mini">Support = 2 CID (1, 4) → 2/4 = <b>50%</b>.</p>
+      </div>
+
+      <h3><span class="badge b-prefix">PREFIXSPAN</span> Langkah Detail</h3>
+      <div class="box">
+        <div class="step"><strong>1. Pilih prefix</strong> (mis. <code>&lt;d&gt;</code>).</div>
+        <div class="step"><strong>2. Proyeksi database:</strong> untuk tiap sequence yang memuat prefix, ambil suffix setelah kemunculan pertama prefix. Sisa item dalam transaksi yang sama juga ikut.</div>
+        <div class="step"><strong>3. Cari frequent extension</strong> dari proyeksi:<br>
+          • <i>Same-itemset</i>: item muncul bersama prefix di transaksi yang sama → pola <code>(d x)</code>.<br>
+          • <i>Sequential</i>: item muncul setelah prefix → pola <code>(d)(x)</code>.</div>
+        <div class="step"><strong>4. Rekursif</strong> dengan prefix baru sampai tidak ada extension frequent.</div>
+
+        <h4>Proyeksi dengan prefix &lt;d&gt;</h4>
+        <table>
+          <tr><th>CID</th><th>Projected sequence</th></tr>
+          <tr><td>1</td><td>&lt;(c),(a,b,c),(a,b,f),(a,c,d,f)&gt;</td></tr>
+          <tr><td>4</td><td>&lt;(g,h),(b,f),(a,g,h)&gt;</td></tr>
+        </table>
+
+        <h4>Extension Frequent (minsup 2)</h4>
+        <table>
+          <tr><th>Ext</th><th>Jenis</th><th>CID1</th><th>CID4</th><th>Cnt</th></tr>
+          <tr><td>a</td><td>sequential</td><td>✓</td><td>✓</td><td>2</td></tr>
+          <tr><td>b</td><td>sequential</td><td>✓</td><td>✓</td><td>2</td></tr>
+          <tr><td>f</td><td>sequential</td><td>✓</td><td>✓</td><td>2</td></tr>
+          <tr><td>c</td><td>same-item</td><td>✓</td><td>✗</td><td>1</td></tr>
+          <tr><td>g</td><td>same-item</td><td>✗</td><td>✓</td><td>1</td></tr>
+          <tr><td>h</td><td>same-item</td><td>✗</td><td>✓</td><td>1</td></tr>
+        </table>
+        <p class="mini">Pattern frequent: <code>(d)(a)</code>, <code>(d)(b)</code>, <code>(d)(f)</code> — masing-masing 50%.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================ PAGE 3 ============================ -->
+<div class="page">
+  <h2>PERBANDINGAN METODE SEQUENTIAL PATTERN MINING</h2>
+
+  <div class="box">
+    <table class="cmp">
+      <tr>
+        <th style="width:14%">Aspek</th>
+        <th style="width:28%">GSP</th>
+        <th style="width:29%">SPADE</th>
+        <th style="width:29%">PrefixSpan</th>
+      </tr>
+      <tr>
+        <td><b>Pendekatan</b></td>
+        <td>Candidate generation + pruning (mirip Apriori)</td>
+        <td>Format vertikal (id-list) + join temporal</td>
+        <td>Projection-based divide &amp; conquer</td>
+      </tr>
+      <tr>
+        <td><b>Representasi</b></td>
+        <td>Horizontal (sequence per CID)</td>
+        <td>Vertikal (id-list per item/sequence)</td>
+        <td>Projected database per prefix</td>
+      </tr>
+      <tr>
+        <td><b>Scan DB</b></td>
+        <td>kali per panjang sequence</td>
+        <td>Beberapa kali, join efisien</td>
+        <td>Rekursif per prefix (scan proyeksi)</td>
+      </tr>
+      <tr>
+        <td><b>Candidate gen.</b></td>
+        <td>Ya (self-join F<sub>k-1</sub> → C<sub>k</sub> + prune)</td>
+        <td>Tidak eksplisit (join id-list)</td>
+        <td>Tidak (extension langsung)</td>
+      </tr>
+      <tr>
+        <td><b>Traversal</b></td>
+        <td>Breadth-first (level-by-level)</td>
+        <td>Breadth/depth (fleksibel)</td>
+        <td>Depth-first (rekursif)</td>
+      </tr>
+      <tr>
+        <td><b>Efisiensi</b></td>
+        <td>Kurang efisien jika sequence panjang</td>
+        <td>Lebih cepat dari GSP (join id-list)</td>
+        <td>Paling efisien untuk DB besar</td>
+      </tr>
+      <tr>
+        <td><b>Cocok untuk</b></td>
+        <td>DB kecil–sedang, sequence pendek</td>
+        <td>DB sedang, butuh join cepat</td>
+        <td>DB besar, banyak pola</td>
+      </tr>
+      <tr>
+        <td><b>Contoh pada soal</b></td>
+        <td>C4 self-join F3 → (d)(bf)(a); pruning; F4</td>
+        <td>Id-list b, d → join (d)(b) → support</td>
+        <td>Proyeksi prefix &lt;d&gt; → pattern ukuran 2</td>
+      </tr>
+      <tr>
+        <td><b>Output</b></td>
+        <td colspan="3" class="ok" style="text-align:center">Sequential pattern frequent KONSISTEN (didukung CID yang sama)</td>
+      </tr>
+    </table>
+  </div>
+
+  <div class="cols">
+    <div>
+      <h3>Ringkasan Perbedaan Kunci</h3>
+      <div class="box box-blue">
+        <table>
+          <tr><th>Kriteria</th><th>Apriori / GSP</th><th>FP-Growth / PrefixSpan</th><th>SPADE</th></tr>
+          <tr><td>Candidate gen.</td><td class="no">Ya</td><td class="ok">Tidak</td><td class="ok">Tidak (join)</td></tr>
+          <tr><td>Scan DB</td><td>Banyak</td><td>Sedikit</td><td>Beberapa</td></tr>
+          <tr><td>Struktur</td><td>Array</td><td>Tree / Proyeksi</td><td>Id-list vertikal</td></tr>
+          <tr><td>Traversal</td><td>BFS</td><td>DFS</td><td>Fleksibel</td></tr>
+        </table>
+      </div>
+
+      <h3>Kapan Pakai Apa?</h3>
+      <div class="box box-green">
+        <ul>
+          <li><b>Apriori</b> → DB kecil, ingin mudah dipahami, pola pendek.</li>
+          <li><b>FP-Growth</b> → DB besar, banyak pola, ingin hemat scan.</li>
+          <li><b>GSP</b> → sequence DB kecil, pola pendek.</li>
+          <li><b>SPADE</b> → sequence DB sedang, butuh join temporal efisien.</li>
+          <li><b>PrefixSpan</b> → sequence DB besar, ingin hindari kandidat.</li>
+        </ul>
+      </div>
+
+      <h3>Jebakan Umum</h3>
+      <div class="box box-red">
+        <ul>
+          <li><b>Support salah hitung</b>: untuk sequence, hitung <i>pelanggan (CID)</i>, bukan transaksi (TID).</li>
+          <li><b>Lupa pruning</b> di Apriori/GSP → kandidat meledak.</li>
+          <li><b>Self-join salah</b>: hanya join yang prefix-nya sama (k-2 item).</li>
+          <li><b>Confidence = support</b> jika X selalu muncul (support X = |D|).</li>
+          <li><b>Lift ≈ 1</b> bukan berarti rule tidak berguna — bisa jadi independen, bisa jadi data kurang.</li>
+          <li><b>FP-tree header</b> harus diurutkan menurun frekuensi sebelum insert.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div>
+      <h3>Checklist Penyelesaian Soal</h3>
+      <div class="box">
+        <h4>Apriori / GSP</h4>
+        <ol>
+          <li>Hitung min_count = ceil(minsup × N).</li>
+          <li>Scan → C1/F1.</li>
+          <li>Self-join F<sub>k-1</sub> (prefix sama) → C<sub>k</sub>.</li>
+          <li>Prune: cek semua subset (k-1) ∈ F<sub>k-1</sub>.</li>
+          <li>Scan → hitung support → F<sub>k</sub>.</li>
+          <li>Ulangi sampai F<sub>k</sub> = ∅.</li>
+        </ol>
+        <h4>FP-Growth</h4>
+        <ol>
+          <li>Frekuensi item → filter → urutkan menurun.</li>
+          <li>Scan #2 → bangun FP-tree.</li>
+          <li>Per item: CPB → conditional FP-tree → rekursif.</li>
+        </ol>
+        <h4>Association Rule</h4>
+        <ol>
+          <li>Ambil frequent itemset F (k ≥ 2).</li>
+          <li>Semua properti A ⊂ F → rule A → F\A.</li>
+          <li>Conf = sup(F)/sup(A); cek ≥ minconf.</li>
+          <li>Hitung lift = conf / sup(F\A).</li>
+        </ol>
+        <h4>SPADE</h4>
+        <ol>
+          <li>Id-list per item: (CID, TID).</li>
+          <li>Join: CID sama, TID(X) &lt; TID(Y).</li>
+          <li>Support = jumlah CID unik.</li>
+        </ol>
+        <h4>PrefixSpan</h4>
+        <ol>
+          <li>Proyeksi DB dengan prefix.</li>
+          <li>Cari extension frequent (same-item + sequential).</li>
+          <li>Rekursif.</li>
+        </ol>
+      </div>
+
+      <h3>Notasi Cepat</h3>
+      <div class="box box-yellow">
+        <table>
+          <tr><th>Simbol</th><th>Arti</th></tr>
+          <tr><td>C<sub>k</sub></td><td>Candidate k-itemset</td></tr>
+          <tr><td>F<sub>k</sub></td><td>Frequent k-itemset</td></tr>
+          <tr><td>|D|</td><td>Jumlah transaksi / pelanggan</td></tr>
+          <tr><td>sup(X)</td><td>Support X (proporsi atau count)</td></tr>
+          <tr><td>conf(X→Y)</td><td>Confidence rule</td></tr>
+          <tr><td>CPB</td><td>Conditional Pattern Base</td></tr>
+          <tr><td>(d)(bf)(a)</td><td>Sequence: d, lalu bf, lalu a</td></tr>
+          <tr><td>∅</td><td>Himpunan kosong / tidak ada</td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="box box-blue" style="margin-top:2mm">
+    <b>Inti Perbedaan 3 Keluarga Algoritma:</b><br>
+    • <b>Apriori / GSP</b>: <i>generate kandidat → uji ke DB → prune</i>. Sederhana, tapi mahal di scan &amp; kandidat.<br>
+    • <b>FP-Growth / PrefixSpan</b>: <i>kompresi data (tree / proyeksi) → tambang rekursif</i>. Tanpa kandidat, 2× scan (FP) atau scan proyeksi (PrefixSpan).<br>
+    • <b>SPADE</b>: <i>format vertikal (id-list) → join temporal</i>. Kompromi: tanpa kandidat eksplisit, join cepat, cocok untuk sequence mining.
+  </div>
+</div>
+
+</body>
+</html>
