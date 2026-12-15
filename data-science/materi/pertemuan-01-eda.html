@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Penyelesaian Apriori, FP-Growth, GSP, SPADE, PrefixSpan</title>
+<style>
+  :root {
+    --bg: #f7f9fc;
+    --card: #ffffff;
+    --primary: #1f4e79;
+    --accent: #2e86c1;
+    --green: #1e8449;
+    --red: #c0392b;
+    --orange: #d35400;
+    --border: #d6e0ea;
+    --code-bg: #f0f4f8;
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+    background: var(--bg);
+    color: #222;
+    margin: 0;
+    padding: 24px;
+    line-height: 1.65;
+  }
+  .container { max-width: 1100px; margin: 0 auto; }
+  h1 {
+    color: var(--primary);
+    text-align: center;
+    border-bottom: 3px solid var(--accent);
+    padding-bottom: 12px;
+    margin-bottom: 8px;
+  }
+  .subtitle {
+    text-align: center;
+    color: #555;
+    margin-bottom: 32px;
+    font-size: 0.95em;
+  }
+  h2 {
+    color: var(--primary);
+    background: linear-gradient(90deg, #e8f1fa, transparent);
+    padding: 8px 14px;
+    border-left: 5px solid var(--accent);
+    margin-top: 36px;
+  }
+  h3 {
+    color: var(--accent);
+    margin-top: 24px;
+  }
+  h4 {
+    color: #34495e;
+    margin-bottom: 6px;
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 18px 22px;
+    margin-bottom: 18px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+  }
+  table {
+    border-collapse: collapse;
+    width: 100%;
+    margin: 12px 0;
+    font-size: 0.95em;
+  }
+  th, td {
+    border: 1px solid var(--border);
+    padding: 7px 10px;
+    text-align: left;
+  }
+  th {
+    background: var(--primary);
+    color: white;
+    font-weight: 600;
+  }
+  tr:nth-child(even) td { background: #f4f8fc; }
+  .center { text-align: center; }
+  .freq { color: var(--green); font-weight: bold; }
+  .notfreq { color: var(--red); font-weight: bold; }
+  .pruned { color: var(--orange); font-weight: bold; }
+  code, .math {
+    background: var(--code-bg);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: "Consolas", "Courier New", monospace;
+    font-size: 0.95em;
+  }
+  pre {
+    background: #1e2a38;
+    color: #e6edf3;
+    padding: 14px 18px;
+    border-radius: 8px;
+    overflow-x: auto;
+    font-family: "Consolas", "Courier New", monospace;
+    font-size: 0.9em;
+    line-height: 1.4;
+  }
+  pre .node { color: #7ee787; }
+  pre .count { color: #ffa657; }
+  .answer {
+    background: #eafaf1;
+    border-left: 4px solid var(--green);
+    padding: 10px 14px;
+    border-radius: 4px;
+    margin: 10px 0;
+  }
+  .note {
+    background: #fff8e1;
+    border-left: 4px solid #f1c40f;
+    padding: 10px 14px;
+    border-radius: 4px;
+    margin: 10px 0;
+    font-size: 0.93em;
+  }
+  .step {
+    background: #f0f4f8;
+    border-left: 4px solid var(--accent);
+    padding: 8px 14px;
+    margin: 8px 0;
+    border-radius: 4px;
+  }
+  .step strong { color: var(--primary); }
+  ul, ol { margin: 8px 0 8px 20px; }
+  .grid2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+  @media (max-width: 760px) { .grid2 { grid-template-columns: 1fr; } }
+  .method-badge {
+    display: inline-block;
+    padding: 2px 10px;
+    border-radius: 12px;
+    font-size: 0.8em;
+    font-weight: 600;
+    color: white;
+    margin-right: 6px;
+  }
+  .b-apriori { background: #2e86c1; }
+  .b-fp { background: #8e44ad; }
+  .b-gsp { background: #16a085; }
+  .b-spade { background: #d35400; }
+  .b-prefix { background: #c0392b; }
+  .compare-table th { background: #34495e; }
+  .tag-ya { color: var(--green); font-weight: bold; }
+  .tag-tidak { color: var(--red); font-weight: bold; }
+  footer {
+    text-align: center;
+    color: #777;
+    margin-top: 40px;
+    font-size: 0.85em;
+    border-top: 1px solid var(--border);
+    padding-top: 14px;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+<h1>Penyelesaian Soal Data Mining</h1>
+<p class="subtitle">Algoritma Apriori, FP-Growth, GSP, SPADE, dan PrefixSpan &mdash; Minimum Support 40%</p>
+
+<div class="note">
+  <strong>Asumsi:</strong> Notasi <code>a,b.c</code> pada Tabel 2 (CID 1, TID 15) dibaca sebagai transaksi berisi <code>a, b, c</code>.
+  Untuk Tabel 1: 40% &times; 6 transaksi = 2,4 &rarr; <strong>minimum count = 3</strong>.
+  Untuk Tabel 2: 40% &times; 4 pelanggan = 1,6 &rarr; <strong>minimum count = 2</strong>.
+</div>
+
+<!-- ============================================================ -->
+<h2>Bagian 1 &mdash; Tabel 1 (Apriori &amp; FP-Growth)</h2>
+
+<div class="card">
+<h4>Database Transaksi</h4>
+<table>
+  <tr><th>Transaksi</th><th>Items</th></tr>
+  <tr><td>1</td><td>a, b, d, f</td></tr>
+  <tr><td>2</td><td>a, b</td></tr>
+  <tr><td>3</td><td>a, b, c, f</td></tr>
+  <tr><td>4</td><td>b, c, d, f</td></tr>
+  <tr><td>5</td><td>a, b, c, d, e</td></tr>
+  <tr><td>6</td><td>c, d, e</td></tr>
+</table>
+</div>
+
+<!-- (a) -->
+<h3>(a) Menentukan C1 dan F1</h3>
+<div class="card">
+<p><strong>Langkah:</strong> C1 adalah semua item yang muncul di database. Hitung count dan support tiap item.</p>
+<table>
+  <tr><th>Item</th><th>Transaksi yang memuat</th><th>Count</th><th>Support</th><th>Status</th></tr>
+  <tr><td>a</td><td>1, 2, 3, 5</td><td>4</td><td>66,7%</td><td class="freq">Frequent</td></tr>
+  <tr><td>b</td><td>1, 2, 3, 4, 5</td><td>5</td><td>83,3%</td><td class="freq">Frequent</td></tr>
+  <tr><td>c</td><td>3, 4, 5, 6</td><td>4</td><td>66,7%</td><td class="freq">Frequent</td></tr>
+  <tr><td>d</td><td>1, 4, 5, 6</td><td>4</td><td>66,7%</td><td class="freq">Frequent</td></tr>
+  <tr><td>e</td><td>5, 6</td><td>2</td><td>33,3%</td><td class="notfreq">Tidak</td></tr>
+  <tr><td>f</td><td>1, 3, 4</td><td>3</td><td>50,0%</td><td class="freq">Frequent</td></tr>
+</table>
+<div class="answer">
+  <strong>Jawaban:</strong><br>
+  C1 = {a, b, c, d, e, f}<br>
+  F1 = {a, b, c, d, f} &nbsp;(item <em>e</em> tersisih karena support 33,3% &lt; 40%)
+</div>
+</div>
+
+<!-- (b) -->
+<h3>(b) Menentukan C2 dan F2</h3>
+<div class="card">
+<p><strong>Langkah:</strong> C2 dibentuk dari semua pasangan (kombinasi 2 item) yang berasal dari F1.</p>
+<div class="answer">
+  C2 = {ab, ac, ad, af, bc, bd, bf, cd, cf, df}<br>
+  F2 ditentukan setelah perhitungan support pada bagian (c).
+</div>
+</div>
+
+<!-- (c) -->
+<h3>(c) Support setiap anggota C2 dan F2</h3>
+<div class="card">
+<table>
+  <tr><th>C2</th><th>Transaksi yang memuat</th><th>Count</th><th>Support</th><th>Frequent?</th></tr>
+  <tr><td>ab</td><td>1, 2, 3, 5</td><td>4</td><td>66,7%</td><td class="freq">Ya</td></tr>
+  <tr><td>ac</td><td>3, 5</td><td>2</td><td>33,3%</td><td class="notfreq">Tidak</td></tr>
+  <tr><td>ad</td><td>1, 5</td><td>2</td><td>33,3%</td><td class="notfreq">Tidak</td></tr>
+  <tr><td>af</td><td>1, 3</td><td>2</td><td>33,3%</td><td class="notfreq">Tidak</td></tr>
+  <tr><td>bc</td><td>3, 4, 5</td><td>3</td><td>50,0%</td><td class="freq">Ya</td></tr>
+  <tr><td>bd</td><td>1, 4, 5</td><td>3</td><td>50,0%</td><td class="freq">Ya</td></tr>
+  <tr><td>bf</td><td>1, 3, 4</td><td>3</td><td>50,0%</td><td class="freq">Ya</td></tr>
+  <tr><td>cd</td><td>4, 5, 6</td><td>3</td><td>50,0%</td><td class="freq">Ya</td></tr>
+  <tr><td>cf</td><td>3, 4</td><td>2</td><td>33,3%</td><td class="notfreq">Tidak</td></tr>
+  <tr><td>df</td><td>1, 4</td><td>2</td><td>33,3%</td><td class="notfreq">Tidak</td></tr>
+</table>
+<div class="answer">
+  F2 = {ab, bc, bd, bf, cd}
+</div>
+</div>
+
+<!-- (d) -->
+<h3>(d) C3 hasil self-join F2</h3>
+<div class="card">
+<p><strong>Langkah:</strong> Kelompokkan F2 berdasarkan item pertama, lalu join dua 2-itemset yang berbagi prefix sama.</p>
+<div class="step">
+  <strong>Prefix b:</strong> bc, bd, bf &rarr; join menghasilkan <code>bcd</code>, <code>bcf</code>, <code>bdf</code><br>
+  <strong>Prefix a:</strong> hanya ab (tidak bisa join)<br>
+  <strong>Prefix c:</strong> hanya cd (tidak bisa join)
+</div>
+<div class="answer">
+  C3 = {bcd, bcf, bdf}
+</div>
+</div>
+
+<!-- (e) -->
+<h3>(e) Pruning C3</h3>
+<div class="card">
+<p><strong>Langkah:</strong> Candidate dipruning jika ada subset 2-itemset-nya yang tidak ada di F2.</p>
+<table>
+  <tr><th>Candidate</th><th>Subset 2-itemset</th><th>Semua di F2?</th><th>Keputusan</th></tr>
+  <tr><td>bcd</td><td>bc ✓, bd ✓, cd ✓</td><td class="tag-ya">Ya</td><td class="freq">Lolos</td></tr>
+  <tr><td>bcf</td><td>bc ✓, bf ✓, cf ✗</td><td class="tag-tidak">Tidak</td><td class="pruned">Dipruning</td></tr>
+  <tr><td>bdf</td><td>bd ✓, bf ✓, df ✗</td><td class="tag-tidak">Tidak</td><td class="pruned">Dipruning</td></tr>
+</table>
+<div class="answer">
+  <strong>Yang terkena pruning:</strong> <code>bcf</code> (karena <code>cf</code> ∉ F2) dan <code>bdf</code> (karena <code>df</code> ∉ F2).<br>
+  C3 setelah pruning = {bcd}
+</div>
+</div>
+
+<!-- (f) -->
+<h3>(f) Support C3 setelah pruning dan F3</h3>
+<div class="card">
+<table>
+  <tr><th>Itemset</th><th>Transaksi yang memuat</th><th>Count</th><th>Support</th><th>Status</th></tr>
+  <tr><td>bcd</td><td>4, 5</td><td>2</td><td>33,3%</td><td class="notfreq">Tidak frequent</td></tr>
+</table>
+<div class="answer">
+  F3 = ∅ (tidak ada frequent 3-itemset)
+</div>
+</div>
+
+<!-- (g) -->
+<h3>(g) FP-Tree dari Tabel 1</h3>
+<div class="card">
+<div class="step"><strong>Langkah 1:</strong> Hitung frekuensi item: b=5, a=4, c=4, d=4, f=3, e=2.</div>
+<div class="step"><strong>Langkah 2:</strong> Buang item tidak frequent (e).</div>
+<div class="step"><strong>Langkah 3:</strong> Urutkan item berdasarkan frekuensi menurun: <code>b, a, c, d, f</code>.</div>
+<div class="step"><strong>Langkah 4:</strong> Susun ulang tiap transaksi sesuai urutan tersebut, lalu insert ke tree.</div>
+
+<table>
+  <tr><th>Transaksi</th><th>Items asli</th><th>Setelah filter &amp; urut</th></tr>
+  <tr><td>1</td><td>abdf</td><td>b, a, d, f</td></tr>
+  <tr><td>2</td><td>ab</td><td>b, a</td></tr>
+  <tr><td>3</td><td>abcf</td><td>b, a, c, f</td></tr>
+  <tr><td>4</td><td>bcdf</td><td>b, c, d, f</td></tr>
+  <tr><td>5</td><td>abcde</td><td>b, a, c, d</td></tr>
+  <tr><td>6</td><td>cde</td><td>c, d</td></tr>
+</table>
+
+<h4>FP-Tree Akhir</h4>
+<pre>
+Root
+├─ <span class="node">b</span>:<span class="count">5</span>
+│  ├─ <span class="node">a</span>:<span class="count">4</span>
+│  │  ├─ <span class="node">d</span>:<span class="count">1</span>
+│  │  │  └─ <span class="node">f</span>:<span class="count">1</span>
+│  │  └─ <span class="node">c</span>:<span class="count">2</span>
+│  │     ├─ <span class="node">f</span>:<span class="count">1</span>
+│  │     └─ <span class="node">d</span>:<span class="count">1</span>
+│  └─ <span class="node">c</span>:<span class="count">1</span>
+│     └─ <span class="node">d</span>:<span class="count">1</span>
+│        └─ <span class="node">f</span>:<span class="count">1</span>
+└─ <span class="node">c</span>:<span class="count">1</span>
+   └─ <span class="node">d</span>:<span class="count">1</span>
+</pre>
+<p class="note">Angka pada tiap node = jumlah transaksi yang melewati node tersebut.</p>
+</div>
+
+<!-- (h) -->
+<h3>(h) Conditional Pattern Base dan Conditional FP-Tree untuk item c</h3>
+<div class="card">
+<div class="step"><strong>Langkah 1:</strong> Temukan semua node <code>c</code> di FP-tree beserta path-nya.</div>
+<table>
+  <tr><th>No</th><th>Path ke node c</th><th>Prefix path (sebelum c)</th><th>Count</th></tr>
+  <tr><td>1</td><td>root → b → a → c</td><td>b, a</td><td>2</td></tr>
+  <tr><td>2</td><td>root → b → c</td><td>b</td><td>1</td></tr>
+  <tr><td>3</td><td>root → c</td><td>(kosong)</td><td>1</td></tr>
+</table>
+
+<div class="step"><strong>Langkah 2:</strong> Bentuk conditional pattern base (CPB) untuk c:</div>
+<div class="answer">
+  CPB(c) = { (ba):2, (b):1, (∅):1 }
+</div>
+
+<div class="step"><strong>Langkah 3:</strong> Hitung frekuensi item di CPB:</div>
+<ul>
+  <li><code>b</code> → count 2 + 1 = <strong>3</strong> (frequent, ≥ 3)</li>
+  <li><code>a</code> → count <strong>2</strong> (tidak frequent)</li>
+</ul>
+
+<div class="step"><strong>Langkah 4:</strong> Bangun conditional FP-tree untuk c:</div>
+<pre>
+Root
+└─ <span class="node">b</span>:<span class="count">3</span>
+</pre>
+
+<div class="answer">
+  <strong>Pola frequent yang melibatkan c:</strong><br>
+  • <code>c</code> — count 4 (support 66,7%)<br>
+  • <code>bc</code> — count 3 (support 50,0%)<br>
+  <code>ac</code> tidak frequent (count 2).
+</div>
+</div>
+
+<!-- ============================================================ -->
+<h2>Bagian 2 &mdash; Tabel 2 (GSP, SPADE, PrefixSpan)</h2>
+
+<div class="card">
+<h4>Database Transaksi Pelanggan</h4>
+<table>
+  <tr><th>CID</th><th>TID</th><th>Items</th></tr>
+  <tr><td>1</td><td>10</td><td>c, d</td></tr>
+  <tr><td>1</td><td>15</td><td>a, b, c</td></tr>
+  <tr><td>1</td><td>20</td><td>a, b, f</td></tr>
+  <tr><td>1</td><td>25</td><td>a, c, d, f</td></tr>
+  <tr><td>2</td><td>15</td><td>a, b, f</td></tr>
+  <tr><td>2</td><td>20</td><td>e</td></tr>
+  <tr><td>3</td><td>10</td><td>a, b, f</td></tr>
+  <tr><td>4</td><td>10</td><td>d, g, h</td></tr>
+  <tr><td>4</td><td>20</td><td>b, f</td></tr>
+  <tr><td>4</td><td>25</td><td>a, g, h</td></tr>
+</table>
+<p><strong>Sequence per pelanggan:</strong></p>
+<ul>
+  <li>CID 1: &lt;(c,d), (a,b,c), (a,b,f), (a,c,d,f)&gt;</li>
+  <li>CID 2: &lt;(a,b,f), (e)&gt;</li>
+  <li>CID 3: &lt;(a,b,f)&gt;</li>
+  <li>CID 4: &lt;(d,g,h), (b,f), (a,g,h)&gt;</li>
+</ul>
+</div>
+
+<!-- (a) -->
+<h3>(a) C4 hasil self-join F3 <span class="method-badge b-gsp">GSP</span></h3>
+<div class="card">
+<p><strong>Diketahui:</strong> F3 = { (abf), (bf)(a), (d)(b)(a), (d)(bf), (d)(f)(a) }</p>
+<div class="step"><strong>Langkah:</strong> Self-join dua sequence F3 yang memiliki prefix sama (prefix 2-item sama).</div>
+<table>
+  <tr><th>Sequence</th><th>Prefix 2-item</th></tr>
+  <tr><td>(abf)</td><td>(a, b)</td></tr>
+  <tr><td>(bf)(a)</td><td>(b)</td></tr>
+  <tr><td>(d)(b)(a)</td><td>(d)(b)</td></tr>
+  <tr><td>(d)(bf)</td><td>(d)(b)</td></tr>
+  <tr><td>(d)(f)(a)</td><td>(d)(f)</td></tr>
+</table>
+<p>Pasangan yang prefix 2-item-nya sama: <code>(d)(b)(a)</code> dan <code>(d)(bf)</code>.</p>
+<div class="answer">
+  C4 = { &lt;(d)(bf)(a)&gt; }
+</div>
+</div>
+
+<!-- (b) -->
+<h3>(b) Pruning C4 <span class="method-badge b-gsp">GSP</span></h3>
+<div class="card">
+<p><strong>Langkah:</strong> Periksa semua subsequence 3-item dari candidate. Jika ada yang tidak ada di F3, candidate dipruning.</p>
+<table>
+  <tr><th>Subsequence 3-item</th><th>Ada di F3?</th></tr>
+  <tr><td>&lt;(bf)(a)&gt;</td><td class="tag-ya">Ya</td></tr>
+  <tr><td>&lt;(d)(f)(a)&gt;</td><td class="tag-ya">Ya</td></tr>
+  <tr><td>&lt;(d)(b)(a)&gt;</td><td class="tag-ya">Ya</td></tr>
+  <tr><td>&lt;(d)(bf)&gt;</td><td class="tag-ya">Ya</td></tr>
+</table>
+<div class="answer">
+  <strong>Tidak ada candidate C4 yang terkena pruning.</strong> Semua subsequence 3-item ada di F3.
+</div>
+</div>
+
+<!-- (c) -->
+<h3>(c) Support C4 dan F4 <span class="method-badge b-gsp">GSP</span></h3>
+<div class="card">
+<p>Candidate: &lt;(d)(bf)(a)&gt; — artinya ada <code>d</code>, lalu transaksi berikutnya memuat <code>b</code> dan <code>f</code> bersama, lalu transaksi berikutnya memuat <code>a</code>.</p>
+<table>
+  <tr><th>CID</th><th>Kemunculan</th><th>Mendukung?</th></tr>
+  <tr><td>1</td><td>d@10 → bf@20 → a@25</td><td class="tag-ya">Ya</td></tr>
+  <tr><td>4</td><td>d@10 → bf@20 → a@25</td><td class="tag-ya">Ya</td></tr>
+</table>
+<p>Count = 2 pelanggan → support = 2/4 = <strong>50%</strong> ≥ 40% → frequent.</p>
+<div class="answer">
+  F4 = { &lt;(d)(bf)(a)&gt; }
+</div>
+</div>
+
+<!-- (d) -->
+<h3>(d) Id-list item b, item d, dan sequence &lt;(d)(b)&gt; <span class="method-badge b-spade">SPADE</span></h3>
+<div class="card">
+<p><strong>Langkah:</strong> SPADE menggunakan format vertikal id-list berisi pasangan (CID, TID).</p>
+
+<h4>Id-list item b</h4>
+<table>
+  <tr><th>CID</th><th>TID</th></tr>
+  <tr><td>1</td><td>15</td></tr>
+  <tr><td>1</td><td>20</td></tr>
+  <tr><td>2</td><td>15</td></tr>
+  <tr><td>3</td><td>10</td></tr>
+  <tr><td>4</td><td>20</td></tr>
+</table>
+
+<h4>Id-list item d</h4>
+<table>
+  <tr><th>CID</th><th>TID</th></tr>
+  <tr><td>1</td><td>10</td></tr>
+  <tr><td>1</td><td>25</td></tr>
+  <tr><td>4</td><td>10</td></tr>
+</table>
+
+<h4>Join &rarr; id-list &lt;(d)(b)&gt;</h4>
+<p>Syarat join: CID sama dan TID(d) &lt; TID(b).</p>
+<table>
+  <tr><th>CID</th><th>TID d</th><th>TID b</th><th>Hasil (CID, TID_b)</th></tr>
+  <tr><td>1</td><td>10</td><td>15</td><td>(1, 15)</td></tr>
+  <tr><td>1</td><td>10</td><td>20</td><td>(1, 20)</td></tr>
+  <tr><td>4</td><td>10</td><td>20</td><td>(4, 20)</td></tr>
+</table>
+
+<div class="answer">
+  id-list(b) = {(1,15), (1,20), (2,15), (3,10), (4,20)}<br>
+  id-list(d) = {(1,10), (1,25), (4,10)}<br>
+  id-list(&lt;(d)(b)&gt;) = {(1,15), (1,20), (4,20)}<br>
+  Support &lt;(d)(b)&gt; = 2 CID berbeda / 4 = <strong>50%</strong>
+</div>
+</div>
+
+<!-- (e) -->
+<h3>(e) Proyeksi database dengan prefix &lt;d&gt; <span class="method-badge b-prefix">PrefixSpan</span></h3>
+<div class="card">
+<p><strong>Langkah:</strong> Untuk setiap sequence yang memuat <code>d</code>, ambil suffix setelah kemunculan pertama <code>d</code> (termasuk sisa item dalam transaksi yang sama).</p>
+
+<div class="step"><strong>CID 1:</strong> &lt;(c,d), (a,b,c), (a,b,f), (a,c,d,f)&gt;<br>
+Kemunculan pertama d di (c,d) TID 10 → sisa transaksi (c) + transaksi berikutnya.</div>
+<div class="step"><strong>CID 4:</strong> &lt;(d,g,h), (b,f), (a,g,h)&gt;<br>
+Kemunculan pertama d di (d,g,h) TID 10 → sisa transaksi (g,h) + transaksi berikutnya.</div>
+
+<table>
+  <tr><th>CID</th><th>Projected sequence</th></tr>
+  <tr><td>1</td><td>&lt;(c), (a,b,c), (a,b,f), (a,c,d,f)&gt;</td></tr>
+  <tr><td>4</td><td>&lt;(g,h), (b,f), (a,g,h)&gt;</td></tr>
+</table>
+<p class="note">CID 2 dan CID 3 tidak memuat <code>d</code>, sehingga tidak masuk proyeksi.</p>
+</div>
+
+<!-- (f) -->
+<h3>(f) Sequential pattern ukuran 2 yang frequent dari prefix &lt;d&gt; <span class="method-badge b-prefix">PrefixSpan</span></h3>
+<div class="card">
+<p>Dari proyeksi, cari extension item setelah <code>d</code>, baik <em>same-itemset</em> maupun <em>sequential</em>.</p>
+
+<h4>Extension same-itemset (item yang muncul bersama d)</h4>
+<table>
+  <tr><th>Extension</th><th>CID 1</th><th>CID 4</th><th>Count</th><th>Frequent?</th></tr>
+  <tr><td>c</td><td>Ya</td><td>Tidak</td><td>1</td><td class="notfreq">Tidak</td></tr>
+  <tr><td>g</td><td>Tidak</td><td>Ya</td><td>1</td><td class="notfreq">Tidak</td></tr>
+  <tr><td>h</td><td>Tidak</td><td>Ya</td><td>1</td><td class="notfreq">Tidak</td></tr>
+</table>
+
+<h4>Extension sequential (item pada transaksi setelah d)</h4>
+<table>
+  <tr><th>Extension</th><th>CID 1</th><th>CID 4</th><th>Count</th><th>Frequent?</th></tr>
+  <tr><td>a</td><td>Ya</td><td>Ya</td><td>2</td><td class="freq">Ya</td></tr>
+  <tr><td>b</td><td>Ya</td><td>Ya</td><td>2</td><td class="freq">Ya</td></tr>
+  <tr><td>f</td><td>Ya</td><td>Ya</td><td>2</td><td class="freq">Ya</td></tr>
+  <tr><td>c</td><td>Ya</td><td>Tidak</td><td>1</td><td class="notfreq">Tidak</td></tr>
+  <tr><td>d</td><td>Ya</td><td>Tidak</td><td>1</td><td class="notfreq">Tidak</td></tr>
+  <tr><td>g</td><td>Tidak</td><td>Ya</td><td>1</td><td class="notfreq">Tidak</td></tr>
+  <tr><td>h</td><td>Tidak</td><td>Ya</td><td>1</td><td class="notfreq">Tidak</td></tr>
+</table>
+
+<div class="answer">
+  <strong>Sequential pattern ukuran 2 yang frequent dengan prefix &lt;d&gt;:</strong><br>
+  &lt;(d)(a)&gt;, &lt;(d)(b)&gt;, &lt;(d)(f)&gt; — masing-masing support 50% (2/4).
+</div>
+</div>
+
+<!-- ============================================================ -->
+<h2>Perbandingan Metode</h2>
+
+<div class="card">
+<h3>1. Apriori vs FP-Growth (untuk Tabel 1)</h3>
+<table class="compare-table">
+  <tr>
+    <th>Aspek</th>
+    <th>Apriori</th>
+    <th>FP-Growth</th>
+  </tr>
+  <tr>
+    <td>Paradigma</td>
+    <td>Generate-and-test (candidate generation)</td>
+    <td>Divide-and-conquer (conditional FP-tree)</td>
+  </tr>
+  <tr>
+    <td>Struktur data</td>
+    <td>Representasi horizontal (array transaksi)</td>
+    <td>FP-tree (struktur pohon terkompresi)</td>
+  </tr>
+  <tr>
+    <td>Jumlah scan database</td>
+    <td>Kali (n+1) — 1 scan per level itemset (C1, C2, C3, …)</td>
+    <td>2 kali saja (hitung frekuensi + bangun tree)</td>
+  </tr>
+  <tr>
+    <td>Candidate generation</td>
+    <td>Ya — self-join + pruning (bagian d &amp; e)</td>
+    <td>Tidak — pola langsung ditambang dari tree</td>
+  </tr>
+  <tr>
+    <td>Beban memori</td>
+    <td>Cenderung besar jika kandidat banyak</td>
+    <td>Lebih hemat karena transaksi terkompresi</td>
+  </tr>
+  <tr>
+    <td>Cara menemukan pola</td>
+    <td>Iteratif level-by-level (breadth-first)</td>
+    <td>Rekursif per item (depth-first via conditional pattern base)</td>
+  </tr>
+  <tr>
+    <td>Hasil frequent itemset</td>
+    <td>Sama: F1={a,b,c,d,f}, F2={ab,bc,bd,bf,cd}, F3=∅</td>
+    <td>Sama: pola frequent yang melibatkan c adalah <code>c</code> dan <code>bc</code></td>
+  </tr>
+  <tr>
+    <td>Contoh pada soal</td>
+    <td>Bagian (a)–(f): menghasilkan C1, F1, C2, F2, C3, pruning, F3</td>
+    <td>Bagian (g)–(h): membangun FP-tree dan conditional pattern base c</td>
+  </tr>
+</table>
+<p class="note">
+  <strong>Kesimpulan:</strong> Kedua algoritma menghasilkan frequent itemset yang <em>identik</em> untuk Tabel 1.
+  Perbedaannya ada pada <em>proses</em>: Apriori harus melakukan banyak scan dan candidate generation,
+  sedangkan FP-Growth menghindari candidate generation dengan mengompresi database ke dalam FP-tree
+  dan menambang pola melalui conditional pattern base.
+</p>
+</div>
+
+<div class="card">
+<h3>2. GSP vs SPADE vs PrefixSpan (untuk Tabel 2)</h3>
+<table class="compare-table">
+  <tr>
+    <th>Aspek</th>
+    <th>GSP</th>
+    <th>SPADE</th>
+    <th>PrefixSpan</th>
+  </tr>
+  <tr>
+    <td>Pendekatan</td>
+    <td>Candidate generation + pruning (mirip Apriori)</td>
+    <td>Format vertikal (id-list) + join temporal</td>
+    <td>Projection-based (divide-and-conquer)</td>
+  </tr>
+  <tr>
+    <td>Representasi data</td>
+    <td>Horizontal (sequence per pelanggan)</td>
+    <td>Vertikal (id-list (CID, TID) per item/sequence)</td>
+    <td>Projected database per prefix</td>
+  </tr>
+  <tr>
+    <td>Jumlah scan database</td>
+    <td>Beberapa kali (per level sequence length)</td>
+    <td>Beberapa kali, tapi join id-list lebih efisien</td>
+    <td>Rekursif per prefix — scan hanya pada proyeksi</td>
+  </tr>
+  <tr>
+    <td>Candidate generation</td>
+    <td>Ya — self-join F_k &rarr; C_{k+1} + pruning</td>
+    <td>Tidak eksplisit — join id-list menghasilkan support langsung</td>
+    <td>Tidak — extension langsung dari proyeksi</td>
+  </tr>
+  <tr>
+    <td>Traversal</td>
+    <td>Breadth-first (level-by-level)</td>
+    <td>Bisa breadth-first atau depth-first (via lattice)</td>
+    <td>Depth-first (rekursif per prefix)</td>
+  </tr>
+  <tr>
+    <td>Efisiensi</td>
+    <td>Kurang efisien jika sequence panjang (banyak kandidat)</td>
+    <td>Lebih efisien dari GSP karena id-list memungkinkan join cepat</td>
+    <td>Paling efisien untuk database besar &amp; banyak pola</td>
+  </tr>
+  <tr>
+    <td>Contoh pada soal</td>
+    <td>Bagian (a)–(c): C4, pruning, support, F4</td>
+    <td>Bagian (d): id-list b, d, dan &lt;(d)(b)&gt;</td>
+    <td>Bagian (e)–(f): proyeksi prefix &lt;d&gt; dan pattern ukuran 2</td>
+  </tr>
+  <tr>
+    <td>Hasil</td>
+    <td>F4 = {&lt;(d)(bf)(a)&gt;}</td>
+    <td>id-list &lt;(d)(b)&gt; = {(1,15),(1,20),(4,20)} → support 50%</td>
+    <td>Pattern frequent: &lt;(d)(a)&gt;, &lt;(d)(b)&gt;, &lt;(d)(f)&gt;</td>
+  </tr>
+</table>
+<p class="note">
+  <strong>Kesimpulan:</strong> Ketiga algoritma menghasilkan sequential pattern yang <em>konsisten</em>
+  (didukung oleh pelanggan yang sama), tetapi dengan strategi berbeda:
+  GSP paling sederhana namun paling banyak melakukan scan dan candidate generation;
+  SPADE mengubah data ke format vertikal sehingga join lebih cepat;
+  PrefixSpan menghindari candidate generation sepenuhnya dengan proyeksi database.
+</p>
+</div>
+
+<div class="card">
+<h3>3. Ringkasan Perbedaan Kunci</h3>
+<table class="compare-table">
+  <tr>
+    <th>Kriteria</th>
+    <th>Apriori / GSP</th>
+    <th>FP-Growth / PrefixSpan</th>
+    <th>SPADE</th>
+  </tr>
+  <tr>
+    <td>Candidate generation</td>
+    <td>Ya</td>
+    <td>Tidak</td>
+    <td>Tidak (join id-list)</td>
+  </tr>
+  <tr>
+    <td>Scan database</td>
+    <td>Banyak</td>
+    <td>Sedikit (FP-Growth: 2×; PrefixSpan: per proyeksi)</td>
+    <td>Beberapa, tapi join efisien</td>
+  </tr>
+  <tr>
+    <td>Struktur utama</td>
+    <td>Array transaksi</td>
+    <td>FP-tree / projected DB</td>
+    <td>Id-list vertikal</td>
+  </tr>
+  <tr>
+    <td>Traversal</td>
+    <td>Breadth-first</td>
+    <td>Depth-first</td>
+    <td>Breadth/depth (fleksibel)</td>
+  </tr>
+  <tr>
+    <td>Cocok untuk</td>
+    <td>Dataset kecil–sedang, pola pendek</td>
+    <td>Dataset besar, banyak pola</td>
+    <td>Dataset sedang, butuh join cepat</td>
+  </tr>
+</table>
+</div>
+
+<footer>
+  Penyelesaian Soal Data Mining &mdash; Apriori, FP-Growth, GSP, SPADE, PrefixSpan &copy; 2024
+</footer>
+
+</div>
+</body>
+</html>
